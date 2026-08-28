@@ -1,36 +1,29 @@
+<!-- Modified in 2026 from the upstream kimi-k3-in-c security policy. -->
 # Security
 
-## Reporting
+Report vulnerabilities privately through GitHub's vulnerability reporting flow on the
+repository that publishes this derivative. Do not include API keys or model files in a
+public issue.
 
-Report vulnerabilities privately through GitHub's "Report a vulnerability" flow rather
-than a public issue.
+## Security boundary
 
-## Scope
+The GGUF checkpoint and API requests are untrusted input. In-scope issues include
+out-of-bounds access, integer overflow, unbounded allocation, unsafe JSON parsing,
+credential disclosure, authentication bypass, and unintended network exposure.
 
-**The trust boundary is the model files.** This engine parses binary and JSON input that
-users routinely download from third-party mirrors: safetensors headers, a packed trunk
-file, config.json, and tokenizer files. It treats all of them as untrusted.
+`g4-api` defaults to `127.0.0.1`, requires a 16-256 character bearer key stored in a
+mode-0600 regular file, limits headers and bodies, and serves requests serially. Do not
+bind it publicly without an authenticated TLS reverse proxy and a dedicated security
+review.
 
-The parsers bound what they read, nesting depth, tensor element counts, header lengths,
-index sizes, and refuse implausible values rather than trusting the file. A crafted
-checkpoint that causes an out-of-bounds read or write, an unbounded allocation, or
-execution of attacker-controlled data is a vulnerability, and is in scope.
+Model weights can intentionally produce hostile or misleading text. Parser checks do
+not make model output trustworthy. Model quality, hallucination, and denial of service
+from legitimately large inference workloads are outside the parser security boundary.
 
-The model WEIGHTS themselves are not a trust boundary this engine can defend: a
-checkpoint with valid structure and hostile parameter values will produce hostile output,
-and no parser check can prevent that.
+## Current release limitations
 
-`scripts/download-model.sh` verifies the checkpoint against its published **sizes**
-shard count, summed byte total, and every per-shard size. Note the limit: a size check
-detects truncation and short reads, but not a substituted shard of identical length,
-which is exactly the crafted-checkpoint case this section is about. Verify against
-published hashes if your threat model includes a hostile mirror.
-
-Out of scope: the quality or safety of generated text, and denial of service through
-legitimately large models.
-
-## Credentials
-
-The download script reads a HuggingFace token from the environment and never echoes it.
-`.gitignore` excludes `hf_token*` and key material. If you add tooling that touches
-credentials, keep them out of logs, this project produces logs intended to be published.
+- No fuzzing campaign has yet covered every GGUF and API parser path.
+- The local API is not a hardened multi-user service.
+- Full-model numeric parity with an independent implementation remains unproven.
+- OpenCL initialization and execution can fall back to CPU in `auto` mode; operators
+  must inspect the printed backend instead of assuming GPU execution.

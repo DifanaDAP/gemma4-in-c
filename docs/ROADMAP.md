@@ -1,64 +1,49 @@
+<!-- Rewritten in 2026 from the upstream kimi-k3-in-c roadmap. See NOTICE. -->
 # Roadmap
 
-Ordered by value, with the reasoning stated so the order can be argued with.
+The priority order is correctness first, then latency, then broader compatibility.
 
-## 1. Chunked prefill, the highest-value missing piece
+## Implemented
 
-Prefill currently runs as a single forward pass over the whole prompt, and attention in
-the 24 MLA layers is quadratic in sequence length. The practical effect: the context
-ceiling is 32k tokens, but a 21k-token prompt does not complete in reasonable time.
+- Strict Gemma 4 26B-A4B Q4_0 GGUF metadata and tensor validation.
+- Text tokenizer and canonical system/user/assistant chat formatting.
+- Incremental greedy decode with local/global KV caches.
+- Rolling interactive context and persistent resident weights/expert cache.
+- CPU AVX2 kernels with a storage-streamed expert path.
+- NVIDIA OpenCL routed-expert compute and bounded VRAM cache.
+- Interactive runner, inspector, tokenizer diagnostic, and authenticated local API.
+- Model-free tests, CMake, CI, and reproducible benchmark harness.
 
-Raising the ceiling was necessary and is done. This is the part that makes it usable.
+## Correctness release gates
 
-## 2. Re-run the published campaign under the replicating harness
+- Compare per-layer checkpoints and final logits against an independent implementation.
+- Expand adversarial GGUF shape/offset/overflow fixtures.
+- Add tokenizer parity fixtures derived from the official processor behavior.
+- Run ASan/UBSan and fuzz campaigns over GGUF, tokenizer metadata, JSON, and HTTP input.
+- Publish a reproducible correctness report tied to a model hash and source commit.
 
-The measured noise floor is 33%, and almost every published figure is a single sample.
-The harness itself is done, `benchmarks/memory-ladder.sh` and `benchmarks/split-sweep.sh`
-already default to 3 repeats and report mean, sd and spread. What remains is re-running
-the 12 ladder rungs and the 12 splits under it and replacing the single-sample tables in
-docs/data/ with replicated ones.
+## Performance work
 
-## 3. Thread scaling
+- Batch storage reads for routed experts and overlap I/O with available compute.
+- Offload attention and Q6_K output projection where it improves end-to-end latency.
+- Add a native CUDA backend only if it materially beats OpenCL on supported NVIDIA GPUs.
+- Evaluate memory-mapped/direct-I/O policies without hiding cold-start costs.
+- Investigate official multi-token-prediction draft support after base parity is proven.
 
-`OMP_NUM_THREADS` has never been swept on this engine. The workload is I/O bound at low
-memory budgets, so the useful thread count is probably well below the core count, and
-on memory-bound workloads throughput often *declines* past a point. Unknown here.
+## Product/API work
 
-## 4. SIMD in the KDA recurrence
+- Sampling controls with deterministic seeds and tested numeric behavior.
+- SSE streaming and cancellation.
+- Request queueing, concurrency isolation, and explicit resource limits.
+- Portable model configuration instead of one hard-coded architecture contract.
+- Vision support only as a separately validated execution path.
 
-The bf16 trunk matmul and the MXFP4 expert matmul already have hand-written AVX2 paths
-(`src/core/k3_ops.c`), each written to reproduce the scalar reduction order exactly. The
-KDA recurrence does not: it is still plain scalar C, and it is the largest remaining
-un-vectorised kernel on the non-I/O path.
+## Explicit non-claims
 
-## 5. Sampling
+Until the corresponding gates pass, the project does not claim:
 
-Greedy only today. Adding temperature and top-p is small, but note the trade-off: greedy
-decoding is what makes output identical across memory budgets, which is a property the
-test-suite depends on. Sampling must be opt-in and off by default.
-
-## 6. Chat template
-
-K3 ships an XTML chat format. Without it the engine produces base-model continuations,
-which is why asking a question gets the question completed rather than answered.
-
-## 7. Vision
-
-K3 is natively multimodal. The vision tower is 27 layers and ~0.4B parameters, small,
-and its weights are ~0.9 GB, a fraction of a percent of the checkpoint. Self-contained
-enough to be tractable.
-
-## 8. Serving
-
-No HTTP API. Deliberately last: it is product surface, and everything above changes what
-would be served.
-
-## Explicitly not planned
-
-**A precision dial for the trunk.** The trunk is streamed losslessly rather than
-quantised, and that is a design decision, not an omission. Post-hoc int4 measures ~17%
-mean relative weight error on K3 attention tensors against ~1% for int8; streaming
-costs time, which more memory buys back, while rounding costs accuracy, which nothing
-buys back.
-
-**GPU support.** Out of scope for this project.
+- reference-equivalent full-model logits;
+- support for Gemma 4 31B, 12B, E4B, E2B, or arbitrary GGUF files;
+- a full OpenAI API replacement;
+- production-safe public serving;
+- full-model GPU offload.

@@ -1,3 +1,4 @@
+# Substantially modified in 2026 from FareedKhan-dev/kimi-k3-in-c. See NOTICE.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -6,9 +7,3 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
-  - package-ecosystem: pip
-    directory: "/tools"
-    schedule:
-      interval: weekly
-    commit-message:
-      prefix: "deps"

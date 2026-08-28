@@ -1,9 +1,9 @@
-/* json.h - a minimal header-only JSON parser.
+/* Modified in 2026 from the copy distributed by FareedKhan-dev/kimi-k3-in-c.
+ * See NOTICE and Git history for attribution and changes.
  *
- * Sized for exactly what this project reads and no more:
- *   - safetensors headers (the tensor index at the front of each shard)
- *   - config.json and tokenizer_config.json
- *   - the reference fixtures under tests/fixtures/ (prompt_ids / full_ids)
+ * json.h - a minimal header-only JSON parser.
+ *
+ * Sized for the authenticated local chat API request format and no more.
  *
  * It is deliberately incomplete: no \uXXXX escapes, no exotic number syntax. Those do
  * not occur in the inputs above, and supporting them would add parsing surface to code
@@ -38,8 +38,8 @@ typedef struct {
                             * parser's stack */
 } jparser;
 
-/* Nesting ceiling. Safetensors headers and config files are shallow (depth ~3), so
- * 1024 is far above anything legitimate while staying well below the stack limit.
+/* API request objects are shallow (depth ~4), so 1024 is far above anything legitimate
+ * while staying well below the stack limit.
  * The cap exists so that a hostile or corrupt file cannot recurse the parser into a
  * stack overflow. */
 #define J_MAX_DEPTH 1024
@@ -159,7 +159,7 @@ static jval *j_parse_val(jparser *p) {
 }
 
 /* API */
-static jval *json_parse(const char *text, char **arena_out) {
+static inline jval *json_parse(const char *text, char **arena_out) {
     jparser p = { text, NULL, 0, 0, 0 };
     jval *v = j_parse_val(&p);
     if (arena_out) *arena_out = p.arena; else free(p.arena);
@@ -170,6 +170,18 @@ static jval *json_get(jval *o, const char *key) {
     if (!o || o->t != J_OBJ) return NULL;
     for (int i = 0; i < o->len; i++) if (strcmp(o->keys[i], key) == 0) return o->kids[i];
     return NULL;
+}
+
+static inline void json_free(jval *v) {
+    if (!v) return;
+    if (v->t == J_STR) free(v->str);
+    if (v->t == J_OBJ) {
+        for (int i = 0; i < v->len; i++) free(v->keys[i]);
+    }
+    for (int i = 0; i < v->len; i++) json_free(v->kids[i]);
+    free(v->keys);
+    free(v->kids);
+    free(v);
 }
 
 #endif

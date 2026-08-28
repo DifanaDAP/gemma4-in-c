@@ -1,89 +1,83 @@
+<!-- Rewritten in 2026 from the upstream kimi-k3-in-c testing guide. See NOTICE. -->
 # Testing
 
-Every test in `make test` runs **without model weights**. The checkpoint is 1.56 TB; if
-correctness depended on having it, correctness would not get checked.
+Gemma 4 Native C separates model-free structural tests from real-checkpoint evidence.
+Both matter, but they prove different things.
+
+## Model-free suite
 
 ```bash
-make test          # everything below; about 15 s, peak RSS ~1.7 GB
-make test-all SHARD_DIR=~/k3model   # adds the checkpoint-dependent tests
+cd /path/to/gemma4-native-c
+make -j6 all test
 ```
 
-## What each gate proves
+The six generated-fixture tests cover:
 
-**`test_ops`**, every kernel against reference values, at a tolerance declared in the
-fixture manifest rather than hardcoded. Several fixtures are adversarial by construction:
-the router fixture reorders its top-2 on 5 of 6 rows, so an implementation that ignores
-the routing bias fails; the SiTU-GLU fixture drives the activation to its exact
-analytic cap.
+| Test | Main contract |
+| --- | --- |
+| `test_g4_backend` | Device-name parsing and backend selection behavior |
+| `test_g4_config` | Exact 30-layer 26B-A4B architecture invariants |
+| `test_g4_context` | KV count and rolling-context trimming |
+| `test_g4_gguf` | Bounded GGUF metadata/tensor parsing |
+| `test_g4_ops` | Core numeric kernels and quantized formats |
+| `test_g4_tokenizer` | Vocabulary loading, encoding, and decoding fixtures |
 
-**`test_cache`**, the streaming expert cache: prefetch, eviction, and mixed batch/serial
-access. Uses a synthetic shard of structurally faithful experts, a few KB.
+The tests synthesize their files at runtime and require no downloaded weights.
 
-**`test_st`**, the safetensors reader: dtype widening, offsets, tail bytes, escaped
-tensor names, and a tensor deliberately containing non-finite values.
-
-**`test_cfg`**, the config reader against the fixture layout, plus three malformed configs
-in `tests/fixtures/cfg/` it must **refuse**: `no_layermap.json` (no `full_attn_layers` at
-all), `bad_layer_index.json` (a one-based index outside `1..n_layers`), and
-`bad_topk.json` (a top-k above `K3_MAX_TOPK`). Each is the working config with exactly one
-field mutated, so a rejection can only come from that field. This matters more than it
-looks: a config reader that substitutes defaults for missing fields produces a model that
-loads, runs, and is architecturally wrong, with nothing to indicate it.
-
-**`scale_test`**, the same kernels at the real released dimensions: 7168 wide, 93 layers,
-96 heads, 896 experts. It checks the layer map really is 69 KDA + 24 MLA, that every
-scratch-sizing helper returns a sane value at full width rather than only at fixture
-width, and it allocates and runs one complete 7168-wide KDA layer. That last step is a
-single **1.77 GB** allocation, which is the only real resource requirement anywhere in
-`make test`; on a machine too small for it the test says so and fails rather than
-skipping.
-
-**`test_tok`**, byte-exact roundtrip (encode then decode recovers the input exactly).
-With `tools/tok_parity.py` it also compares token-for-token against the reference
-tokenizer across CJK, emoji, ZWJ sequences, accents, contractions and whitespace runs.
-This is the one gate that cannot run on a clean checkout: `tiktoken.model` has 163,584
-entries and ships with the checkpoint, not with this repository. `make test` reports it as
-**NOT RUN** rather than passing it quietly.
-
-You do not need the 1.56 TB checkpoint to run it. Four small files are enough, about
-2.8 MB in total:
+## Independent build path
 
 ```bash
-hf download moonshotai/Kimi-K3 \
-    tiktoken.model tokenizer_config.json config.json tokenization_kimi.py \
-    --local-dir ~/k3tok
-
-make test TOK_FILES=~/k3tok                 # the roundtrip leg now runs
-make tok  TOK_FILES=~/k3tok                 # token-for-token parity, needs `pip install tiktoken`
-./bin/test_cfg real ~/k3tok/config.json     # the released nested config
+cmake -S . -B build-cmake -DG4_NATIVE_ARCH=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build build-cmake -j6
+ctest --test-dir build-cmake --output-on-failure
 ```
 
-`tokenization_kimi.py` is required by `tools/tok_parity.py`, which reads the split regex
-out of it rather than restating it; without that file the parity run stops before its
-first case. The roundtrip leg in `make test` needs only `tiktoken.model` and
-`tokenizer_config.json`.
+Before publishing:
 
-**`k3_model`**, the end-to-end gate, on a tiny model whose tensor graph matches the released
-architecture exactly:
+```bash
+make ARCH= \
+  CFLAGS="-O2 -std=gnu99 -Wall -Wextra -Wpointer-arith -Wshadow -Wvla \
+  -Wno-unused-parameter -Werror -fopenmp -ffp-contract=off" \
+  all test
+shellcheck -S warning benchmarks/g4-native-baseline.sh
+git diff --check
+```
 
-- teacher forcing: every position matches the reference
-- greedy decode: every generated token matches
-- incremental decode: same tokens as full recompute, with KV cache and carried
-  recurrent state
+CI runs GCC, Clang, CMake/CTest, warnings-as-errors, and ShellCheck. It does not download
+or execute the 26B model.
 
-All three must be *exact*. There is no tolerance on token identity.
+## Real-model gates
 
-## Checkpoint-dependent tests
+Set the exact checkpoint path and inspect it first:
 
-Need `SHARD_DIR`:
+```bash
+MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+./bin/g4-inspect "$MODEL"
+```
 
-- **`test_expert`**, reads an expert from released shards and compares against
-  independently fetched bytes.
-- **`test_real_layer`**, runs one released layer at full width against the reference.
-- **`tools/conform_all.py`**, all 93 layers individually against the reference.
+Required evidence for a runtime change:
 
-## Adding a test
+1. Architecture contract and all tensor bindings pass.
+2. A fixed token-ID prompt emits the expected deterministic CPU sequence.
+3. GPU emits the same short sequence when GPU code was touched.
+4. Canonical single-turn and multi-turn chat produce structurally valid output.
+5. `/status`, rolling context, `/clear`, and exit work without reloading/crashing.
+6. Profiling reports sensible cache reads/hits and the actual selected backend.
+7. RAM/VRAM returns after the process exits.
 
-Fixtures are generated by `tools/emit_fixtures.py` and carry their own tolerance in a
-manifest. A test that cannot fail is not a test, make the fixture adversarial: if a
-plausible wrong implementation would pass, change the input until it would not.
+## What is already validated
+
+- The exact local checkpoint binds 658 required tensors.
+- Native tokenizer IDs matched reference output for ASCII, Indonesian, accents, CJK,
+  emoji, newlines, and canonical chat envelopes.
+- CPU and OpenCL produced matching one-token and three-token diagnostic sequences.
+- A real two-turn chat preserved KV/runtime state without reloading weights.
+- The GTX 1060 backend reported `gpu-opencl`, allocated its expert cache in VRAM, and
+  released it at exit.
+
+## What is not yet proven
+
+Plausible answers and a few matching greedy tokens are insufficient to prove a full
+transformer implementation. A release-quality correctness claim still needs independent
+reference logits at multiple layer boundaries and final output across varied prompts,
+positions, local/global attention layers, and expert routes.
