@@ -60,6 +60,7 @@ The equivalent manual invocation is:
 OMP_NUM_THREADS=4 ./bin/g4-run "$MODEL" \
   --interactive \
   --device auto \
+  --expert-cache-mb auto \
   --ctx 4096 \
   --max-tokens 1024 \
   --quiet
@@ -118,6 +119,10 @@ OMP_NUM_THREADS=4 ./bin/g4-run "$MODEL" \
 Use `--profile` for phase timings, storage bytes, and cache counts. Backend aliases
 `gpu`, `opencl`, and `cuda` currently select the same OpenCL implementation; the word
 `cuda` is only a CLI alias and does not mean a CUDA kernel is present.
+
+The `.env`-driven `make chat`, `make api`, and Docker paths accept
+`G4_EXPERT_CACHE_MB=auto|N`. API profiling is controlled separately with
+`G4_PROFILE=0|1` so production-style runs do not pay profiling-clock overhead.
 
 ## Tokenizer diagnostics
 

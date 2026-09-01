@@ -48,7 +48,7 @@ static void usage(void)
         "  --profile          report time spent in each runtime phase\n"
         "  --quiet            hide per-token progress (keeps assistant text clean)\n"
         "  --device NAME      auto, cpu, or gpu (cuda/opencl aliases; default: auto)\n"
-        "  --expert-cache-mb N  cache budget (default: GPU 3072, CPU 128; 0 disables)\n",
+        "  --expert-cache-mb N|auto  cache budget (default: GPU 3072, CPU 128; 0 disables)\n",
         stderr);
 }
 
@@ -72,6 +72,15 @@ static int parse_nonnegative(const char *text, unsigned *out)
     return 0;
 }
 
+static int parse_cache(const char *text, unsigned *out)
+{
+    if (!strcmp(text, "auto")) {
+        *out = G4_EXPERT_CACHE_AUTO;
+        return 0;
+    }
+    return parse_nonnegative(text, out);
+}
+
 static int parse_options(int argc, char **argv, Options *o)
 {
     memset(o, 0, sizeof *o);
@@ -90,7 +99,7 @@ static int parse_options(int argc, char **argv, Options *o)
         } else if (!strcmp(argv[i], "--ctx") && i + 1 < argc) {
             if (parse_unsigned(argv[++i], &o->context)) return -1;
         } else if (!strcmp(argv[i], "--expert-cache-mb") && i + 1 < argc) {
-            if (parse_nonnegative(argv[++i], &o->expert_cache_mb)) return -1;
+            if (parse_cache(argv[++i], &o->expert_cache_mb)) return -1;
         } else if (!strcmp(argv[i], "--device") && i + 1 < argc) {
             if (g4_device_parse(argv[++i], &o->device)) return -1;
         } else if (!strcmp(argv[i], "--raw-prompt")) o->raw_prompt = 1;

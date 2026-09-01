@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: Apache-2.0
+name: gemma4-native-c
+
+services:
+  api:
+    image: gemma4-native-c:local
+    build:
+      context: .
+      args:
+        G4_ARCH: "-mavx2 -mfma"
+    user: "${G4_DOCKER_UID:-1000}:${G4_DOCKER_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    ports:
+      - "${G4_API_HOST:-127.0.0.1}:${G4_API_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: ${G4_MODEL:?Set G4_MODEL in .env}
+        target: /models/model.gguf
+        read_only: true
+      - type: bind
+        source: ${G4_API_KEY_FILE:?Set G4_API_KEY_FILE in .env}
+        target: /run/secrets/g4_api_key
+        read_only: true
+    environment:
+      OMP_NUM_THREADS: "${G4_THREADS:-4}"
+    command:
+      - /models/model.gguf
+      - --api-key-file
+      - /run/secrets/g4_api_key
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --device
+      - "${G4_DEVICE:-auto}"
+      - --ctx
+      - "${G4_CONTEXT:-4096}"
+      - --expert-cache-mb
+      - "${G4_EXPERT_CACHE_MB:-auto}"
+      - --profile
+      - "${G4_PROFILE:-0}"
+      - --max-tokens-limit
+      - "${G4_MAX_TOKENS:-1024}"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    stop_grace_period: 20s

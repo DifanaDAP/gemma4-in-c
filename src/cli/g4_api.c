@@ -32,11 +32,19 @@ typedef struct {
     const char *host;
     unsigned port, context, cache_mb, max_tokens;
     G4Device device;
+    int profile;
 } ApiOptions;
 
 static volatile sig_atomic_t stop_server;
 
 static void on_signal(int signal_number) { (void)signal_number; stop_server = 1; }
+
+static double monotonic_seconds(void)
+{
+    struct timespec value;
+    clock_gettime(CLOCK_MONOTONIC, &value);
+    return value.tv_sec + value.tv_nsec * 1e-9;
+}
 
 static void usage(void)
 {
@@ -45,7 +53,8 @@ static void usage(void)
           "  --port N                listen port (default: 8080)\n"
           "  --ctx N                 context limit (default: 1024)\n"
           "  --max-tokens-limit N    per-request cap (default: 256)\n"
-          "  --expert-cache-mb N     cache budget (default: GPU 3072, CPU 128)\n"
+          "  --expert-cache-mb N|auto  cache budget (default: GPU 3072, CPU 128)\n"
+          "  --profile 0|1           emit one JSON timing record per request (default: 0)\n"
           "  --device auto|cpu|gpu   compute backend (cuda/opencl aliases; default: auto)\n", stderr);
 }
 
@@ -84,7 +93,13 @@ static int parse_options(int argc, char **argv, ApiOptions *options)
         } else if (!strcmp(argv[i], "--max-tokens-limit") && i + 1 < argc) {
             if (unsigned_value(argv[++i], &options->max_tokens, 0)) return -1;
         } else if (!strcmp(argv[i], "--expert-cache-mb") && i + 1 < argc) {
-            if (unsigned_value(argv[++i], &options->cache_mb, 1)) return -1;
+            const char *value = argv[++i];
+            if (!strcmp(value, "auto")) options->cache_mb = G4_EXPERT_CACHE_AUTO;
+            else if (unsigned_value(value, &options->cache_mb, 1)) return -1;
+        } else if (!strcmp(argv[i], "--profile") && i + 1 < argc) {
+            unsigned enabled;
+            if (unsigned_value(argv[++i], &enabled, 1) || enabled > 1) return -1;
+            options->profile = (int)enabled;
         } else if (!strcmp(argv[i], "--device") && i + 1 < argc) {
             if (g4_device_parse(argv[++i], &options->device)) return -1;
         } else return -1;
@@ -242,6 +257,31 @@ static int authorized(char *request, const char *key)
            !strncmp(header, "Bearer ", 7) && constant_equal(header + 7, key);
 }
 
+static void report_profile(const G4RuntimeStats *stats, double wall_seconds,
+                           uint32_t prompt_tokens, uint32_t completion_tokens)
+{
+    if (!stats || !stats->steps) return;
+    const double compute_seconds = stats->embedding_seconds + stats->attention_seconds +
+        stats->dense_seconds + stats->routing_seconds + stats->expert_io_seconds +
+        stats->expert_compute_seconds + stats->logits_seconds;
+    fprintf(stderr,
+            "g4-api profile {\"wall_seconds\":%.6f,\"compute_seconds\":%.6f,"
+            "\"steps\":%llu,\"seconds_per_step\":%.6f,\"prompt_tokens\":%u,"
+            "\"completion_tokens\":%u,\"embedding_seconds\":%.6f,"
+            "\"attention_seconds\":%.6f,\"dense_seconds\":%.6f,"
+            "\"routing_seconds\":%.6f,\"expert_io_seconds\":%.6f,"
+            "\"expert_compute_seconds\":%.6f,\"logits_seconds\":%.6f,"
+            "\"expert_gib_read\":%.6f,\"cache_hits\":%llu,\"cache_misses\":%llu}\n",
+            wall_seconds, compute_seconds, (unsigned long long)stats->steps,
+            compute_seconds / stats->steps, prompt_tokens, completion_tokens,
+            stats->embedding_seconds, stats->attention_seconds, stats->dense_seconds,
+            stats->routing_seconds, stats->expert_io_seconds,
+            stats->expert_compute_seconds, stats->logits_seconds,
+            (double)stats->expert_bytes_read / 1024.0 / 1024.0 / 1024.0,
+            (unsigned long long)stats->expert_cache_hits,
+            (unsigned long long)stats->expert_cache_misses);
+}
+
 static int handle_completion(int fd, char *body, G4Chat *chat,
                              const ApiOptions *options)
 {
@@ -297,12 +337,16 @@ static int handle_completion(int fd, char *body, G4Chat *chat,
 
     G4ChatResult result;
     char completion_error[192];
+    const double request_started = monotonic_seconds();
     if (g4_chat_complete(chat, parsed, (size_t)messages->len, max_tokens,
                          &result, completion_error, sizeof completion_error)) {
         json_free(root); free(arena);
         error_response(fd, 400, "Bad Request", completion_error);
         return -1;
     }
+    if (options->profile)
+        report_profile(&chat->runtime.stats, monotonic_seconds() - request_started,
+                       result.prompt_tokens, result.completion_tokens);
     char *escaped = json_escape(result.text);
     const size_t response_capacity = escaped ? strlen(escaped) + 1024 : 0;
     char *response = escaped ? (char *)malloc(response_capacity) : NULL;
@@ -364,6 +408,7 @@ int main(int argc, char **argv)
     fprintf(stderr, "g4-api: loading model on %s...\n", g4_device_name(options.device));
     if (g4_chat_open(&chat, options.model, options.context, options.cache_mb,
                      options.device)) { free(key); return 1; }
+    g4_runtime_enable_profile(&chat.runtime, options.profile);
 
     const int server = socket(AF_INET, SOCK_STREAM, 0);
     int enabled = 1;
@@ -380,8 +425,12 @@ int main(int argc, char **argv)
     }
     signal(SIGINT, on_signal);
     signal(SIGTERM, on_signal);
-    fprintf(stderr, "g4-api: ready at http://%s:%u (backend %s, serial queue)\n",
-            options.host, options.port, chat.runtime.backend.name);
+    fprintf(stderr,
+            "g4-api: ready at http://%s:%u (backend %s, expert cache %.1f MiB, "
+            "profile %s, serial queue)\n",
+            options.host, options.port, chat.runtime.backend.name,
+            (double)chat.runtime.expert_cache.bytes / 1024.0 / 1024.0,
+            options.profile ? "on" : "off");
     while (!stop_server) {
         const int client = accept(server, NULL, NULL);
         if (client < 0) { if (errno == EINTR) continue; break; }

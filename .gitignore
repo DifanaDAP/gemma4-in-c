@@ -12,6 +12,7 @@ compile_commands.json
 
 # model weights and derived artifacts
 .g4-model
+.env
 *.gguf
 *.safetensors
 *.bin

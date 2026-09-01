@@ -40,6 +40,8 @@ repository exists.
 - [ ] Repository name and About text say Gemma 4 26B-A4B, not 31B.
 - [ ] Original repository URL and base commit appear in README, NOTICE, and attribution.
 - [ ] No weights, keys, tokens, personal paths, or generated benchmark data are tracked.
+- [ ] `.env` is ignored and only `.env.example` is tracked.
+- [ ] Docker mounts the model and API key read-only; neither is copied into the image.
 - [ ] `make -j6 all test` passes from a clean build.
 - [ ] CMake build and all CTest tests pass.
 - [ ] The exact real model reports contract and tensor-binding PASS.

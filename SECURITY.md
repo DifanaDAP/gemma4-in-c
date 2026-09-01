@@ -16,6 +16,11 @@ mode-0600 regular file, limits headers and bodies, and serves requests serially.
 bind it publicly without an authenticated TLS reverse proxy and a dedicated security
 review.
 
+The Compose configuration publishes to host loopback by default, mounts the model and
+key read-only, drops Linux capabilities, enables `no-new-privileges`, and uses a read-only
+container root filesystem. `.env` contains paths and settings only; never place the key
+value in it.
+
 Model weights can intentionally produce hostile or misleading text. Parser checks do
 not make model output trustworthy. Model quality, hallucination, and denial of service
 from legitimately large inference workloads are outside the parser security boundary.

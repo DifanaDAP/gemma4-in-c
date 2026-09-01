@@ -1,0 +1,18 @@
+# Docker build context excludes local configuration, secrets, weights, and artifacts.
+.git
+.github
+.env
+.g4-model
+build
+build-*
+bin
+bin-*
+*.gguf
+*.safetensors
+*.bin
+*.jsonl
+*.key
+*.pem
+docs
+benchmarks
+tests

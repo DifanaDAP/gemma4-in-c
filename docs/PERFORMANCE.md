@@ -23,6 +23,26 @@ RUNS=5 THREADS=4 CTX=8 CACHE_MB=0 TOKENS=2 DEVICE=cpu \
   bash benchmarks/g4-native-baseline.sh "$MODEL" /tmp/g4-cpu.jsonl
 ```
 
+## Thread and cache sweep
+
+Use the sweep only on an otherwise idle machine with stable swap and storage state:
+
+```bash
+cd /path/to/gemma4-native-c
+THREAD_SET="1 2 4 6" CACHE_SET="0 128 256 512" RUNS=3 \
+  make g4-sweep MODEL="$MODEL" DEVICE=cpu
+```
+
+The combined JSONL output is written to
+`build/benchmarks/g4-native-sweep.jsonl`. Each record includes the selected sweep thread
+and cache values. Reduce the sets for a quick diagnostic; do not compare a swapping run
+against a clean run.
+
+For end-to-end API timing, set `G4_PROFILE=1`. The server writes a JSON record per
+successful request with wall time, phase totals, seconds per step, expert GiB read, and
+cache hit/miss counts. Keep profiling disabled for final throughput measurements after
+the bottleneck has been identified.
+
 The harness refuses to run while another `g4-run` or `llama-server` process is active.
 It does not stop services, clear page cache/swap, or change CPU policy. Results therefore
 label cache state as uncontrolled. Report median and spread; do not select only the

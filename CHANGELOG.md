@@ -14,7 +14,11 @@ All notable changes to Gemma 4 Native C are recorded here.
 - Interactive `/status`, `/clear`, and `/exit` commands plus a one-command `make chat`
   development path.
 - Authenticated localhost OpenAI-compatible API.
+- `.env`-driven `make api` and non-destructive `make api-key` shortcuts.
+- Multi-stage API image, hardened Compose service, and optional NVIDIA device overlay.
 - Model-free unit tests, CMake/CTest support, and reproducible benchmark tooling.
+- Configurable native/Compose expert-cache policy, structured API request profiling,
+  and a repeatable thread-by-cache benchmark sweep.
 - Gemma-specific architecture, API, testing, performance, attribution, and publishing
   documentation.
 

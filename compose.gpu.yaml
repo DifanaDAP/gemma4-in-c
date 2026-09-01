@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+services:
+  api:
+    gpus: all
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility

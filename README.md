@@ -106,11 +106,27 @@ evidence, not a general throughput promise. See [performance](docs/PERFORMANCE.m
 chat-completions endpoint:
 
 ```bash
-make g4-api
+cp .env.example .env
+# Edit the absolute model and key-file paths once.
+make api-key
+make api
 ```
+
+Set `G4_PROFILE=1` for per-request phase timing and use
+`G4_EXPERT_CACHE_MB=auto|N` to compare cache budgets without changing commands.
 
 It is serial, greedy-only, and non-streaming. Read [API.md](docs/API.md) before exposing
 it to another application.
+
+Optional Docker deployment uses the same `.env` and read-only model/key mounts:
+
+```bash
+make docker-api       # CPU or automatic fallback
+make docker-api-gpu   # inject NVIDIA devices, then auto-select OpenCL
+```
+
+Docker is a packaging option, not a speed optimization. Native `make api` remains the
+simplest path for local GPU development.
 
 ## Documentation
 

@@ -1,0 +1,5840 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "kimi-k3-in-c",
+    "languages": [
+      "c",
+      "cpp",
+      "dockerfile",
+      "example",
+      "makefile",
+      "markdown",
+      "shell",
+      "txt",
+      "unknown",
+      "yaml"
+    ],
+    "frameworks": [
+      "CMake",
+      "Docker",
+      "Docker Compose",
+      "GitHub Actions",
+      "Make"
+    ],
+    "description": "A native C99 runtime for low-memory, text-only inference with Gemma 4 26B-A4B Q4_0 GGUF models. It streams Mixture-of-Experts weights from storage and can optionally accelerate routed expert matrix multiplications through an NVIDIA OpenCL GPU cache.",
+    "analyzedAt": "2026-08-31T09:04:54.928Z",
+    "gitCommitHash": "2f5342b7d80d3bdb5a1532e6a6c87c7813724272"
+  },
+  "nodes": [
+    {
+      "id": "file:include/g4/g4_backend.h",
+      "type": "file",
+      "name": "g4_backend.h",
+      "filePath": "include/g4/g4_backend.h",
+      "summary": "Declares device selection and backend-resolution policy shared by the runtime and command-facing layers.",
+      "tags": [
+        "type-definition",
+        "backend",
+        "device-selection",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "C-compatible public header with opaque policy data and explicit status returns."
+    },
+    {
+      "id": "file:include/g4/g4_bind.h",
+      "type": "file",
+      "name": "g4_bind.h",
+      "filePath": "include/g4/g4_bind.h",
+      "summary": "Defines the validated tensor index for Gemma 4 layers and the API that binds GGUF tensor metadata without loading weights.",
+      "tags": [
+        "type-definition",
+        "model-index",
+        "tensor-binding"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Fixed-size C structs encode the exact runtime tensor layout."
+    },
+    {
+      "id": "file:include/g4/g4_chat.h",
+      "type": "file",
+      "name": "g4_chat.h",
+      "filePath": "include/g4/g4_chat.h",
+      "summary": "Exposes the high-level stateless greedy chat completion API that combines runtime inference with tokenizer state.",
+      "tags": [
+        "api-handler",
+        "chat",
+        "inference"
+      ],
+      "complexity": "simple",
+      "languageNotes": "C ownership is explicit: callers open and close chat state and free result text."
+    },
+    {
+      "id": "file:include/g4/g4_config.h",
+      "type": "file",
+      "name": "g4_config.h",
+      "filePath": "include/g4/g4_config.h",
+      "summary": "Defines the exact Gemma 4 26B-A4B architecture contract and metadata-loading and validation APIs.",
+      "tags": [
+        "type-definition",
+        "configuration",
+        "validation",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Fixed-size arrays avoid allocation while representing per-layer attention metadata."
+    },
+    {
+      "id": "file:include/g4/g4_gguf.h",
+      "type": "file",
+      "name": "g4_gguf.h",
+      "filePath": "include/g4/g4_gguf.h",
+      "summary": "Declares a bounded, dependency-free GGUF v2/v3 metadata and tensor index with lazy pread-based access to checkpoint bytes.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage",
+        "low-memory",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "The C API preserves on-disk tensor data and exposes typed metadata accessors."
+    },
+    {
+      "id": "file:include/g4/g4_gpu.h",
+      "type": "file",
+      "name": "g4_gpu.h",
+      "filePath": "include/g4/g4_gpu.h",
+      "summary": "Declares the optional dynamically loaded OpenCL expert backend and its per-layer VRAM cache operations.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute",
+        "backend"
+      ],
+      "complexity": "simple",
+      "languageNotes": "An opaque C handle isolates OpenCL implementation details from the runtime."
+    },
+    {
+      "id": "file:include/g4/g4_ops.h",
+      "type": "file",
+      "name": "g4_ops.h",
+      "filePath": "include/g4/g4_ops.h",
+      "summary": "Declares scalar CPU kernels for GGML quantized matrix operations, normalization, routing, activation, softcapping, and RoPE.",
+      "tags": [
+        "numerical-kernels",
+        "quantization",
+        "cpu",
+        "inference",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Reference-style C kernels operate on GGML Q4_0 and Q6_K block layouts."
+    },
+    {
+      "id": "file:include/g4/g4_runtime.h",
+      "type": "file",
+      "name": "g4_runtime.h",
+      "filePath": "include/g4/g4_runtime.h",
+      "summary": "Defines runtime state, profiling counters, KV caches, expert-cache metadata, and incremental token inference APIs.",
+      "tags": [
+        "runtime",
+        "inference",
+        "kv-cache",
+        "expert-cache",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "The runtime preallocates scratch buffers so token steps avoid dynamic allocation."
+    },
+    {
+      "id": "file:include/g4/g4_store.h",
+      "type": "file",
+      "name": "g4_store.h",
+      "filePath": "include/g4/g4_store.h",
+      "summary": "Declares the resident tensor store and selective expert-slice reader used by the low-memory execution path.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "expert-streaming",
+        "tested"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Tensor pointers are indexed in the same order as the parsed GGUF tensor table."
+    },
+    {
+      "id": "file:include/g4/g4_tokenizer.h",
+      "type": "file",
+      "name": "g4_tokenizer.h",
+      "filePath": "include/g4/g4_tokenizer.h",
+      "summary": "Defines the native Gemma 4 BPE tokenizer, token-list ownership, chat templates, decoding, and end-of-generation checks.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "chat-template",
+        "serialization",
+        "tested"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Open-addressed hash tables accelerate vocabulary and merge-rank lookup."
+    },
+    {
+      "id": "file:src/gemma4/g4_backend.c",
+      "type": "file",
+      "name": "g4_backend.c",
+      "filePath": "src/gemma4/g4_backend.c",
+      "summary": "Implements textual device parsing and CPU/OpenCL backend policy resolution, including explicit GPU availability semantics.",
+      "tags": [
+        "backend",
+        "device-selection",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/gemma4/g4_bind.c",
+      "type": "file",
+      "name": "g4_bind.c",
+      "filePath": "src/gemma4/g4_bind.c",
+      "summary": "Strictly binds every required 26B-A4B checkpoint tensor to a typed layer index and calculates resident and streamed-weight byte totals.",
+      "tags": [
+        "tensor-binding",
+        "validation",
+        "model-index",
+        "gguf"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/gemma4/g4_chat.c",
+      "type": "file",
+      "name": "g4_chat.c",
+      "filePath": "src/gemma4/g4_chat.c",
+      "summary": "Implements high-level greedy chat completion by templating messages, consuming prompt tokens, stepping the runtime, and decoding generated pieces.",
+      "tags": [
+        "chat",
+        "inference",
+        "tokenizer",
+        "api-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/gemma4/g4_config.c",
+      "type": "file",
+      "name": "g4_config.c",
+      "filePath": "src/gemma4/g4_config.c",
+      "summary": "Loads execution metadata from GGUF and rejects any checkpoint that violates the exact Gemma 4 26B-A4B architecture contract.",
+      "tags": [
+        "configuration",
+        "validation",
+        "gguf",
+        "model-contract"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/gemma4/g4_gguf.c",
+      "type": "file",
+      "name": "g4_gguf.c",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "summary": "Parses and indexes GGUF v2/v3 metadata and tensor locations while retaining large tensor data on disk for bounded random access.",
+      "tags": [
+        "gguf",
+        "serialization",
+        "model-storage",
+        "low-memory"
+      ],
+      "complexity": "complex",
+      "languageNotes": "POSIX pread enables offset-based reads without mapping the multi-gigabyte checkpoint."
+    },
+    {
+      "id": "file:src/gemma4/g4_gpu_opencl.c",
+      "type": "file",
+      "name": "g4_gpu_opencl.c",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "summary": "Implements the dynamically loaded OpenCL backend for Q4_0 routed-expert execution and optional per-layer VRAM expert caching.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute",
+        "dynamic-loading"
+      ],
+      "complexity": "complex",
+      "languageNotes": "OpenCL 1.2 symbols and kernels are loaded at runtime, avoiding build-time SDK dependencies."
+    },
+    {
+      "id": "file:src/gemma4/g4_ops.c",
+      "type": "file",
+      "name": "g4_ops.c",
+      "filePath": "src/gemma4/g4_ops.c",
+      "summary": "Implements scalar reference kernels for Q4_0 and Q6_K matvecs plus normalization, routing, activation, softcap, and rotary embeddings.",
+      "tags": [
+        "numerical-kernels",
+        "quantization",
+        "cpu",
+        "inference"
+      ],
+      "complexity": "complex",
+      "languageNotes": "The C kernels decode packed GGML blocks directly and use numerically stable reductions."
+    },
+    {
+      "id": "file:src/gemma4/g4_runtime.c",
+      "type": "file",
+      "name": "g4_runtime.c",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "summary": "Orchestrates full incremental Gemma 4 inference, combining resident weights, rolling KV caches, streamed or cached experts, CPU kernels, and optional OpenCL acceleration.",
+      "tags": [
+        "runtime",
+        "inference",
+        "kv-cache",
+        "mixture-of-experts",
+        "profiling"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Preallocated scratch state and selective pread expert loading enforce the low-memory execution design."
+    },
+    {
+      "id": "file:src/gemma4/g4_store.c",
+      "type": "file",
+      "name": "g4_store.c",
+      "filePath": "src/gemma4/g4_store.c",
+      "summary": "Loads resident tensors into aligned memory and reads only selected expert slices from the GGUF checkpoint, with optional OpenMP batching.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "expert-streaming",
+        "low-memory"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Resident and streamed tensors share the same immutable GGUF index."
+    },
+    {
+      "id": "file:src/gemma4/g4_tokenizer.c",
+      "type": "file",
+      "name": "g4_tokenizer.c",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "summary": "Implements Gemma 4 metadata-backed BPE tokenization, byte fallback, canonical chat templates, and token-piece decoding.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "chat-template",
+        "hash-table"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Open-addressed hash tables and a min-heap apply ranked BPE merges efficiently."
+    },
+    {
+      "id": "file:third_party/json.h",
+      "type": "file",
+      "name": "json.h",
+      "filePath": "third_party/json.h",
+      "summary": "Provides a small header-only recursive-descent JSON parser for authenticated local chat API payloads, with dynamic strings and bounded nesting.",
+      "tags": [
+        "serialization",
+        "json",
+        "third-party",
+        "api-parser"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Static inline C routines keep integration dependency-free while limiting recursion depth."
+    },
+    {
+      "id": "function:src/gemma4/g4_backend.c:g4_device_parse",
+      "type": "function",
+      "name": "g4_device_parse",
+      "filePath": "src/gemma4/g4_backend.c",
+      "lineRange": [
+        7,
+        16
+      ],
+      "summary": "Parses auto, CPU, and CUDA device strings into the runtime device enum.",
+      "tags": [
+        "backend",
+        "device-selection",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_backend.c:g4_backend_resolve",
+      "type": "function",
+      "name": "g4_backend_resolve",
+      "filePath": "src/gemma4/g4_backend.c",
+      "lineRange": [
+        28,
+        48
+      ],
+      "summary": "Initializes backend policy and rejects unsupported explicit device requests with an operator-facing error.",
+      "tags": [
+        "backend",
+        "device-selection",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_bind.c:g4_bind_26b",
+      "type": "function",
+      "name": "g4_bind_26b",
+      "filePath": "src/gemma4/g4_bind.c",
+      "lineRange": [
+        47,
+        115
+      ],
+      "summary": "Validates and indexes every global and per-layer tensor required by the exact 26B-A4B execution graph.",
+      "tags": [
+        "tensor-binding",
+        "validation",
+        "model-index"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_chat.c:append_bytes",
+      "type": "function",
+      "name": "append_bytes",
+      "filePath": "src/gemma4/g4_chat.c",
+      "lineRange": [
+        20,
+        40
+      ],
+      "summary": "Grows the generated-text buffer safely and appends a decoded byte sequence.",
+      "tags": [
+        "chat",
+        "inference",
+        "api-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "type": "function",
+      "name": "g4_chat_open",
+      "filePath": "src/gemma4/g4_chat.c",
+      "lineRange": [
+        42,
+        69
+      ],
+      "summary": "Opens runtime and tokenizer state, configures the expert cache, and allocates the logits buffer.",
+      "tags": [
+        "chat",
+        "inference",
+        "api-handler"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_chat.c:g4_chat_close",
+      "type": "function",
+      "name": "g4_chat_close",
+      "filePath": "src/gemma4/g4_chat.c",
+      "lineRange": [
+        71,
+        79
+      ],
+      "summary": "Releases chat logits, tokenizer metadata, runtime weights, caches, and scratch state.",
+      "tags": [
+        "chat",
+        "inference",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_chat.c:g4_chat_result_free",
+      "type": "function",
+      "name": "g4_chat_result_free",
+      "filePath": "src/gemma4/g4_chat.c",
+      "lineRange": [
+        81,
+        86
+      ],
+      "summary": "Frees generated text and resets a chat result structure.",
+      "tags": [
+        "chat",
+        "inference",
+        "api-handler"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "type": "function",
+      "name": "g4_chat_complete",
+      "filePath": "src/gemma4/g4_chat.c",
+      "lineRange": [
+        88,
+        158
+      ],
+      "summary": "Runs stateless greedy completion over validated messages and returns decoded text plus token counts and stop status.",
+      "tags": [
+        "chat",
+        "inference",
+        "api-handler"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_config.c:g4_config_validate_26b",
+      "type": "function",
+      "name": "g4_config_validate_26b",
+      "filePath": "src/gemma4/g4_config.c",
+      "lineRange": [
+        37,
+        75
+      ],
+      "summary": "Checks all fixed dimensions, token IDs, attention patterns, RoPE constants, and tokenizer policies for the supported 26B-A4B model.",
+      "tags": [
+        "configuration",
+        "validation",
+        "model-contract"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_config.c:g4_config_load_26b",
+      "type": "function",
+      "name": "g4_config_load_26b",
+      "filePath": "src/gemma4/g4_config.c",
+      "lineRange": [
+        77,
+        145
+      ],
+      "summary": "Reads required scalar and per-layer metadata from GGUF before delegating to strict architecture validation.",
+      "tags": [
+        "configuration",
+        "validation",
+        "model-contract"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:read_at",
+      "type": "function",
+      "name": "read_at",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        21,
+        33
+      ],
+      "summary": "Performs a bounds-checked positional read and advances the parser cursor.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:string_",
+      "type": "function",
+      "name": "string_",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        70,
+        80
+      ],
+      "summary": "Reads a GGUF length-prefixed string into owned NUL-terminated memory.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:scalar_size",
+      "type": "function",
+      "name": "scalar_size",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        82,
+        91
+      ],
+      "summary": "Returns the encoded byte width for supported scalar GGUF metadata types.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:skip_values",
+      "type": "function",
+      "name": "skip_values",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        93,
+        105
+      ],
+      "summary": "Advances across scalar, string, or nested array metadata values without materializing them.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:read_scalar",
+      "type": "function",
+      "name": "read_scalar",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        107,
+        147
+      ],
+      "summary": "Decodes a scalar GGUF metadata value into the indexed key-value representation.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_ggml_block_size",
+      "type": "function",
+      "name": "g4_ggml_block_size",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        149,
+        160
+      ],
+      "summary": "Returns the logical element count represented by a supported GGML storage block.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_ggml_type_size",
+      "type": "function",
+      "name": "g4_ggml_type_size",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        162,
+        179
+      ],
+      "summary": "Returns the packed byte size of a supported GGML storage block.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:tensor_size",
+      "type": "function",
+      "name": "tensor_size",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        181,
+        203
+      ],
+      "summary": "Computes and validates a tensor's encoded byte size from dimensions and GGML block geometry.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_u32",
+      "type": "function",
+      "name": "g4_gguf_get_u32",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        219,
+        225
+      ],
+      "summary": "Retrieves a typed unsigned 32-bit GGUF metadata value.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_f32",
+      "type": "function",
+      "name": "g4_gguf_get_f32",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        227,
+        233
+      ],
+      "summary": "Retrieves a typed 32-bit floating-point GGUF metadata value.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_bool",
+      "type": "function",
+      "name": "g4_gguf_get_bool",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        235,
+        241
+      ],
+      "summary": "Retrieves a typed boolean GGUF metadata value.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_string",
+      "type": "function",
+      "name": "g4_gguf_get_string",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        243,
+        249
+      ],
+      "summary": "Retrieves an indexed GGUF metadata string without copying it.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:array_read",
+      "type": "function",
+      "name": "array_read",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        251,
+        267
+      ],
+      "summary": "Bounds-checks and reads one fixed-width element from an on-disk GGUF metadata array.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_i32",
+      "type": "function",
+      "name": "g4_gguf_get_array_i32",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        269,
+        278
+      ],
+      "summary": "Reads one signed 32-bit element from a typed GGUF metadata array.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_f32",
+      "type": "function",
+      "name": "g4_gguf_get_array_f32",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        280,
+        289
+      ],
+      "summary": "Reads one float element from a typed GGUF metadata array.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_bool",
+      "type": "function",
+      "name": "g4_gguf_get_array_bool",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        291,
+        299
+      ],
+      "summary": "Reads one boolean element from a typed GGUF metadata array.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_load_i32_array",
+      "type": "function",
+      "name": "g4_gguf_load_i32_array",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        301,
+        330
+      ],
+      "summary": "Bulk-loads an entire validated signed 32-bit metadata array into caller-owned memory.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_free_string_array",
+      "type": "function",
+      "name": "g4_gguf_free_string_array",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        332,
+        337
+      ],
+      "summary": "Frees strings and container memory returned by the GGUF string-array loader.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_load_string_array",
+      "type": "function",
+      "name": "g4_gguf_load_string_array",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        339,
+        358
+      ],
+      "summary": "Materializes a variable-length GGUF string array into caller-owned strings.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_open",
+      "type": "function",
+      "name": "g4_gguf_open",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        360,
+        429
+      ],
+      "summary": "Opens a GGUF checkpoint, validates its header and bounds, and indexes all metadata and tensor descriptors.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_close",
+      "type": "function",
+      "name": "g4_gguf_close",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        431,
+        444
+      ],
+      "summary": "Closes the checkpoint descriptor and releases every indexed key, string, and tensor name.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gguf.c:g4_gguf_read",
+      "type": "function",
+      "name": "g4_gguf_read",
+      "filePath": "src/gemma4/g4_gguf.c",
+      "lineRange": [
+        446,
+        460
+      ],
+      "summary": "Reads a bounds-checked byte range relative to an indexed tensor.",
+      "tags": [
+        "serialization",
+        "gguf",
+        "model-storage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_create",
+      "type": "function",
+      "name": "g4_gpu_create",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        179,
+        282
+      ],
+      "summary": "Loads OpenCL dynamically, selects a GPU, compiles kernels, and allocates buffers for top-k expert execution.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_experts",
+      "type": "function",
+      "name": "g4_gpu_run_experts",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        306,
+        369
+      ],
+      "summary": "Uploads selected expert weights and input, executes gated Q4_0 experts, and returns their weighted sum.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_configure",
+      "type": "function",
+      "name": "g4_gpu_cache_configure",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        371,
+        411
+      ],
+      "summary": "Allocates or disables a uniform per-layer VRAM expert cache within a byte budget.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_store",
+      "type": "function",
+      "name": "g4_gpu_cache_store",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        413,
+        432
+      ],
+      "summary": "Uploads one expert's gate and down matrices into a selected VRAM cache slot.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:run_cached",
+      "type": "function",
+      "name": "run_cached",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        434,
+        480
+      ],
+      "summary": "Executes routed experts directly from per-layer VRAM cache slots and accumulates their weighted output.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_cached_experts",
+      "type": "function",
+      "name": "g4_gpu_run_cached_experts",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        482,
+        495
+      ],
+      "summary": "Validates cached-expert execution arguments, runs the cached kernel path, and reports OpenCL failures.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_destroy",
+      "type": "function",
+      "name": "g4_gpu_destroy",
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "lineRange": [
+        502,
+        531
+      ],
+      "summary": "Synchronizes the queue and releases all OpenCL buffers, kernels, program, context, loader state, and heap memory.",
+      "tags": [
+        "gpu",
+        "opencl",
+        "expert-compute"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_fp16_to_f32",
+      "type": "function",
+      "name": "g4_fp16_to_f32",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        14,
+        34
+      ],
+      "summary": "Converts an IEEE binary16 value to single-precision floating point.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_matvec_q4_0",
+      "type": "function",
+      "name": "g4_matvec_q4_0",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        36,
+        102
+      ],
+      "summary": "Multiplies a float vector by packed GGML Q4_0 rows, using AVX2 when available.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:dot_q6_block",
+      "type": "function",
+      "name": "dot_q6_block",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        143,
+        197
+      ],
+      "summary": "Computes the dot product between a float slice and one packed Q6_K block.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:dequant_q6_block",
+      "type": "function",
+      "name": "dequant_q6_block",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        199,
+        221
+      ],
+      "summary": "Expands one packed Q6_K block into float values.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_matvec_q6_k",
+      "type": "function",
+      "name": "g4_matvec_q6_k",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        223,
+        239
+      ],
+      "summary": "Multiplies a float vector by packed GGML Q6_K rows.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_dequant_row_q6_k",
+      "type": "function",
+      "name": "g4_dequant_row_q6_k",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        241,
+        247
+      ],
+      "summary": "Dequantizes a complete Q6_K row into a float buffer.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_matvec_f32",
+      "type": "function",
+      "name": "g4_matvec_f32",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        249,
+        262
+      ],
+      "summary": "Performs a row-major floating-point matrix-vector multiplication for router logits.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_rmsnorm",
+      "type": "function",
+      "name": "g4_rmsnorm",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        264,
+        275
+      ],
+      "summary": "Applies RMS normalization with an optional learned multiplicative scale.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_gelu",
+      "type": "function",
+      "name": "g4_gelu",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        277,
+        281
+      ],
+      "summary": "Computes the tanh approximation of the GELU activation.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_softcap",
+      "type": "function",
+      "name": "g4_softcap",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        283,
+        287
+      ],
+      "summary": "Applies tanh-based softcapping to a vector of logits.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_topk_softmax",
+      "type": "function",
+      "name": "g4_topk_softmax",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        289,
+        321
+      ],
+      "summary": "Selects the highest logits deterministically and normalizes their weights with stable softmax.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_ops.c:g4_rope",
+      "type": "function",
+      "name": "g4_rope",
+      "filePath": "src/gemma4/g4_ops.c",
+      "lineRange": [
+        323,
+        341
+      ],
+      "summary": "Applies split-half rotary position encoding to the configured prefix of a head vector.",
+      "tags": [
+        "numerical-kernel",
+        "inference",
+        "quantization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:alloc_scratch",
+      "type": "function",
+      "name": "alloc_scratch",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        30,
+        57
+      ],
+      "summary": "Allocates all reusable activation, routing, expert, score, and packed-weight buffers required per token.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:alloc_cache",
+      "type": "function",
+      "name": "alloc_cache",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        59,
+        76
+      ],
+      "summary": "Allocates per-layer local circular or global linear key-value caches for the requested context.",
+      "tags": [
+        "runtime",
+        "expert-cache",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "type": "function",
+      "name": "g4_runtime_open_device",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        78,
+        124
+      ],
+      "summary": "Resolves the backend, opens and binds GGUF, loads resident weights, allocates caches, and optionally initializes OpenCL.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_open",
+      "type": "function",
+      "name": "g4_runtime_open",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        126,
+        129
+      ],
+      "summary": "Opens a CPU runtime for the model and requested global context.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_close",
+      "type": "function",
+      "name": "g4_runtime_close",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        131,
+        151
+      ],
+      "summary": "Releases KV caches, scratch buffers, expert caches, GPU state, resident tensors, and the GGUF index.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_enable_profile",
+      "type": "function",
+      "name": "g4_runtime_enable_profile",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        153,
+        156
+      ],
+      "summary": "Enables or disables accumulation of per-phase runtime profiling statistics.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_reset",
+      "type": "function",
+      "name": "g4_runtime_reset",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        158,
+        164
+      ],
+      "summary": "Resets sequence position, profiling counters, and KV counts while preserving loaded weights and expert cache entries.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_context_used",
+      "type": "function",
+      "name": "g4_runtime_context_used",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        166,
+        173
+      ],
+      "summary": "Returns the largest number of retained tokens across all layer KV caches.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_trim_context",
+      "type": "function",
+      "name": "g4_runtime_trim_context",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        175,
+        194
+      ],
+      "summary": "Keeps only the newest requested KV entries while preserving absolute rotary position.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_set_expert_cache_mb",
+      "type": "function",
+      "name": "g4_runtime_set_expert_cache_mb",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        196,
+        260
+      ],
+      "summary": "Configures a bounded per-layer LRU expert cache in host memory or VRAM according to the byte budget.",
+      "tags": [
+        "runtime",
+        "expert-cache",
+        "low-memory"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:expert_cache_victim",
+      "type": "function",
+      "name": "expert_cache_victim",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        276,
+        286
+      ],
+      "summary": "Selects an empty or least-recently-used expert slot within one layer.",
+      "tags": [
+        "runtime",
+        "expert-cache",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:read_experts",
+      "type": "function",
+      "name": "read_experts",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        288,
+        371
+      ],
+      "summary": "Resolves expert-cache hits and misses, batches missing GGUF reads, and updates host or GPU LRU entries.",
+      "tags": [
+        "runtime",
+        "expert-cache",
+        "low-memory"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:attention",
+      "type": "function",
+      "name": "attention",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        381,
+        430
+      ],
+      "summary": "Appends keys and values to local or global caches and computes grouped-query causal attention for one layer.",
+      "tags": [
+        "runtime",
+        "inference",
+        "transformer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:layer_step",
+      "type": "function",
+      "name": "layer_step",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        432,
+        539
+      ],
+      "summary": "Executes one transformer layer including attention, dense feed-forward, routing, streamed experts, normalization, and residuals.",
+      "tags": [
+        "runtime",
+        "inference",
+        "transformer"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:runtime_forward",
+      "type": "function",
+      "name": "runtime_forward",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        541,
+        563
+      ],
+      "summary": "Embeds one token, runs every layer, optionally projects logits, and advances absolute sequence position.",
+      "tags": [
+        "runtime",
+        "inference",
+        "transformer"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_step",
+      "type": "function",
+      "name": "g4_runtime_step",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        565,
+        568
+      ],
+      "summary": "Consumes one token and returns next-token logits through the shared forward path.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_runtime.c:g4_runtime_consume",
+      "type": "function",
+      "name": "g4_runtime_consume",
+      "filePath": "src/gemma4/g4_runtime.c",
+      "lineRange": [
+        570,
+        573
+      ],
+      "summary": "Consumes one prompt token without paying for vocabulary projection.",
+      "tags": [
+        "runtime",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_store_init",
+      "type": "function",
+      "name": "g4_store_init",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        10,
+        18
+      ],
+      "summary": "Allocates the tensor-pointer table used to track resident GGUF weights.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_store_free",
+      "type": "function",
+      "name": "g4_store_free",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        20,
+        27
+      ],
+      "summary": "Frees all resident tensor allocations and resets store state.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_store_load",
+      "type": "function",
+      "name": "g4_store_load",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        37,
+        51
+      ],
+      "summary": "Loads one tensor into 64-byte-aligned resident memory using bounded GGUF reads.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_store_load_resident",
+      "type": "function",
+      "name": "g4_store_load_resident",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        59,
+        73
+      ],
+      "summary": "Loads every non-expert tensor, optionally excluding the tied embedding matrix.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_expert_gate_up_bytes",
+      "type": "function",
+      "name": "g4_expert_gate_up_bytes",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        75,
+        80
+      ],
+      "summary": "Calculates the per-expert packed gate-up matrix byte size.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_expert_down_bytes",
+      "type": "function",
+      "name": "g4_expert_down_bytes",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        82,
+        86
+      ],
+      "summary": "Calculates the per-expert packed down-projection byte size.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_store.c:g4_read_expert_batch",
+      "type": "function",
+      "name": "g4_read_expert_batch",
+      "filePath": "src/gemma4/g4_store.c",
+      "lineRange": [
+        88,
+        112
+      ],
+      "summary": "Reads selected gate-up and down expert slices into consecutive buffers, parallelizing independent reads with OpenMP.",
+      "tags": [
+        "model-storage",
+        "tensor-loading",
+        "low-memory"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:build_vocab_table",
+      "type": "function",
+      "name": "build_vocab_table",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        61,
+        78
+      ],
+      "summary": "Builds an open-addressed token-to-ID hash table while preserving the first ID for duplicate pieces.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_token_id",
+      "type": "function",
+      "name": "g4_tokenizer_token_id",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        80,
+        91
+      ],
+      "summary": "Looks up an exact vocabulary piece through the tokenizer hash table.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:build_merge_table",
+      "type": "function",
+      "name": "build_merge_table",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        93,
+        111
+      ],
+      "summary": "Parses ranked merge pairs and builds an open-addressed pair-to-rank table.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:merge_rank",
+      "type": "function",
+      "name": "merge_rank",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        113,
+        130
+      ],
+      "summary": "Looks up the BPE rank for two adjacent byte spans.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "type": "function",
+      "name": "g4_tokenizer_init",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        132,
+        156
+      ],
+      "summary": "Loads tokenizer vocabulary, types, merges, and special IDs from GGUF and builds lookup tables.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_free",
+      "type": "function",
+      "name": "g4_tokenizer_free",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        158,
+        167
+      ],
+      "summary": "Releases tokenizer metadata arrays and lookup tables.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_token_list_free",
+      "type": "function",
+      "name": "g4_token_list_free",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        169,
+        174
+      ],
+      "summary": "Releases a token ID vector and clears its ownership state.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_token_list_append",
+      "type": "function",
+      "name": "g4_token_list_append",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        176,
+        189
+      ],
+      "summary": "Appends an ID to a geometrically growing, overflow-checked token vector.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:heap_push",
+      "type": "function",
+      "name": "heap_push",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        196,
+        215
+      ],
+      "summary": "Inserts a ranked bigram into the tokenizer's min-heap.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:heap_pop",
+      "type": "function",
+      "name": "heap_pop",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        217,
+        234
+      ],
+      "summary": "Removes the lowest-rank, leftmost bigram from the tokenizer heap.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:add_bigram",
+      "type": "function",
+      "name": "add_bigram",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        236,
+        245
+      ],
+      "summary": "Looks up an adjacent symbol pair and queues it when a vocabulary merge exists.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:utf8_len",
+      "type": "function",
+      "name": "utf8_len",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        247,
+        256
+      ],
+      "summary": "Returns the validated byte width of the next UTF-8 code point, falling back to one byte on malformed input.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:append_fallback_bytes",
+      "type": "function",
+      "name": "append_fallback_bytes",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        258,
+        270
+      ],
+      "summary": "Encodes unknown text as hexadecimal byte tokens, falling back to the unknown token ID.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:encode_segment",
+      "type": "function",
+      "name": "encode_segment",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        272,
+        333
+      ],
+      "summary": "Applies ranked BPE merges to one UTF-8 or newline segment and emits vocabulary or byte-fallback IDs.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_text",
+      "type": "function",
+      "name": "g4_tokenizer_encode_text",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        335,
+        365
+      ],
+      "summary": "Normalizes spaces to the Gemma marker, segments newline runs, and encodes text with optional BOS.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:encode_trimmed",
+      "type": "function",
+      "name": "encode_trimmed",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        377,
+        390
+      ],
+      "summary": "Trims surrounding ASCII whitespace before encoding a chat content segment.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat",
+      "type": "function",
+      "name": "g4_tokenizer_encode_chat",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        392,
+        400
+      ],
+      "summary": "Applies the canonical single-turn Gemma chat template with exactly one BOS.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:append_turn",
+      "type": "function",
+      "name": "append_turn",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        402,
+        415
+      ],
+      "summary": "Appends role and turn control tokens plus normalized message content.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_messages",
+      "type": "function",
+      "name": "g4_tokenizer_encode_messages",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        426,
+        449
+      ],
+      "summary": "Validates OpenAI-style role ordering and serializes message history into the canonical Gemma token template.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat_turn",
+      "type": "function",
+      "name": "g4_tokenizer_encode_chat_turn",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        451,
+        461
+      ],
+      "summary": "Encodes a user continuation after an already-consumed assistant turn.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_decode_piece",
+      "type": "function",
+      "name": "g4_tokenizer_decode_piece",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        471,
+        509
+      ],
+      "summary": "Decodes a token into bytes, handling byte tokens, space markers, and suppression of protocol tokens.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_is_eog",
+      "type": "function",
+      "name": "g4_tokenizer_is_eog",
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "lineRange": [
+        511,
+        517
+      ],
+      "summary": "Reports whether an ID is EOS or a named end-of-turn control token.",
+      "tags": [
+        "tokenizer",
+        "bpe",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.clang-format",
+      "type": "file",
+      "name": ".clang-format",
+      "filePath": ".clang-format",
+      "summary": "Defines the repository's K&R-like C formatting conventions, including four-space indentation, a 90-column limit, and stable include ordering.",
+      "tags": [
+        "configuration",
+        "c-formatting",
+        "code-style"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.gitattributes",
+      "type": "file",
+      "name": ".gitattributes",
+      "filePath": ".gitattributes",
+      "summary": "Normalizes text files to LF, protects binary model and fixture artifacts from transformation, and marks generated documentation images for review tooling.",
+      "tags": [
+        "configuration",
+        "line-endings",
+        "repository-hygiene"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Schedules weekly dependency update checks for GitHub Actions and prefixes generated commits with the CI scope.",
+      "tags": [
+        "configuration",
+        "dependency-management",
+        "ci-cd"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/ISSUE_TEMPLATE/bug_report.yml",
+      "type": "config",
+      "name": "bug_report.yml",
+      "filePath": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "summary": "Defines a structured bug report that prioritizes incorrect inference output and collects exact commands, hardware details, and model-free test evidence.",
+      "tags": [
+        "configuration",
+        "issue-template",
+        "quality-assurance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/ISSUE_TEMPLATE/config.yml",
+      "type": "config",
+      "name": "config.yml",
+      "filePath": ".github/ISSUE_TEMPLATE/config.yml",
+      "summary": "Disables unstructured blank GitHub issues so reports use the repository's guided templates.",
+      "tags": [
+        "configuration",
+        "issue-template",
+        "repository-governance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/ISSUE_TEMPLATE/feature_request.yml",
+      "type": "config",
+      "name": "feature_request.yml",
+      "filePath": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "summary": "Defines a concise feature request form covering the current limitation, proposed capability, and roadmap review acknowledgement.",
+      "tags": [
+        "configuration",
+        "issue-template",
+        "feature-request"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/PULL_REQUEST_TEMPLATE.md",
+      "type": "document",
+      "name": "PULL_REQUEST_TEMPLATE.md",
+      "filePath": ".github/PULL_REQUEST_TEMPLATE.md",
+      "summary": "Provides a pull-request checklist for Make and CMake verification, token-sequence correctness, GPU fallback evidence, performance profiling, and residual risk.",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "quality-gate"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Runs GCC and Clang Make builds, a CMake/CTest build, warning-as-error checks, ShellCheck, Compose validation, and a portable Docker image build on pushes and pull requests.",
+      "tags": [
+        "ci-cd",
+        "build-validation",
+        "test-automation",
+        "containerization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:benchmarks/g4-native-baseline.sh",
+      "type": "file",
+      "name": "g4-native-baseline.sh",
+      "filePath": "benchmarks/g4-native-baseline.sh",
+      "summary": "Runs repeatable native inference baselines after rejecting concurrent engines, then records host metadata, latency, memory, expert I/O, cache counts, and generated token IDs as JSONL.",
+      "tags": [
+        "benchmark",
+        "performance",
+        "observability",
+        "shell-script"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Strict Bash mode and a cleanup trap protect temporary measurement files while jq emits machine-readable records."
+    },
+    {
+      "id": "document:CMakeLists.txt",
+      "type": "document",
+      "name": "CMakeLists.txt",
+      "filePath": "CMakeLists.txt",
+      "summary": "Defines the alternate CMake build for the static Gemma runtime, four CLI executables, six CTest programs, optional native tuning, OpenMP, and sanitizer instrumentation.",
+      "tags": [
+        "build-system",
+        "cmake",
+        "test-automation",
+        "configuration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "service:Makefile",
+      "type": "service",
+      "name": "Makefile",
+      "filePath": "Makefile",
+      "summary": "Orchestrates optimized native builds, all CLI and unit-test binaries, interactive chat and authenticated API launchers, Docker workflows, benchmarks, sanitizer variants, formatting, and installation.",
+      "tags": [
+        "build-system",
+        "automation",
+        "test-automation",
+        "deployment"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Platform branches select Apple or GNU OpenMP flags, while recursive targets isolate portable, debug, ASan, and UBSan build directories."
+    },
+    {
+      "id": "file:NOTICE",
+      "type": "file",
+      "name": "NOTICE",
+      "filePath": "NOTICE",
+      "summary": "Records Apache-2.0 attribution, upstream lineage, the scope of the Gemma-specific rewrite, third-party JSON parser provenance, and model-weight and trademark boundaries.",
+      "tags": [
+        "licensing",
+        "attribution",
+        "third-party"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/cli/g4_api.c",
+      "type": "file",
+      "name": "g4_api.c",
+      "filePath": "src/cli/g4_api.c",
+      "summary": "Implements a serial authenticated HTTP server exposing health, model listing, and OpenAI-compatible chat-completion routes over the native Gemma chat runtime. It enforces bounded requests, key-file permissions, constant-time credential comparison, and deterministic non-streaming generation.",
+      "tags": [
+        "entry-point",
+        "api-handler",
+        "authentication",
+        "validation",
+        "security"
+      ],
+      "complexity": "complex",
+      "languageNotes": "The C99 server performs explicit socket, buffer, parser, and model-lifecycle management without an HTTP framework."
+    },
+    {
+      "id": "function:src/cli/g4_api.c:usage",
+      "type": "function",
+      "name": "usage",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        41,
+        50
+      ],
+      "summary": "Prints the API server command-line syntax and supported network, context, generation, cache, and device options.",
+      "tags": [
+        "cli",
+        "documentation",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:unsigned_value",
+      "type": "function",
+      "name": "unsigned_value",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        52,
+        61
+      ],
+      "summary": "Parses a bounded unsigned integer option and rejects malformed, overflowing, or disallowed zero values.",
+      "tags": [
+        "validation",
+        "parsing",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:parse_options",
+      "type": "function",
+      "name": "parse_options",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        63,
+        93
+      ],
+      "summary": "Applies API defaults and validates model, key-file, host, port, context, generation-limit, cache, and device command-line options.",
+      "tags": [
+        "cli",
+        "configuration",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:constant_equal",
+      "type": "function",
+      "name": "constant_equal",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        117,
+        127
+      ],
+      "summary": "Compares two credential strings across the longer length while accumulating differences to reduce timing leakage.",
+      "tags": [
+        "security",
+        "authentication",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:send_all",
+      "type": "function",
+      "name": "send_all",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        129,
+        138
+      ],
+      "summary": "Writes an entire response buffer to a socket, handling partial sends until completion or failure.",
+      "tags": [
+        "networking",
+        "io",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:respond",
+      "type": "function",
+      "name": "respond",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        140,
+        150
+      ],
+      "summary": "Constructs a bounded HTTP/1.1 JSON response header with security and connection headers and sends it with the body.",
+      "tags": [
+        "api-handler",
+        "serialization",
+        "networking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:header_value",
+      "type": "function",
+      "name": "header_value",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        161,
+        184
+      ],
+      "summary": "Scans CRLF-delimited request headers case-insensitively and copies a named value into a caller-bounded buffer.",
+      "tags": [
+        "http",
+        "parsing",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:handle_completion",
+      "type": "function",
+      "name": "handle_completion",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        245,
+        327
+      ],
+      "summary": "Validates an OpenAI-style chat request, invokes deterministic native generation, and serializes completion text and token usage into the response schema.",
+      "tags": [
+        "api-handler",
+        "validation",
+        "serialization",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:handle_client",
+      "type": "function",
+      "name": "handle_client",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        329,
+        355
+      ],
+      "summary": "Applies socket timeouts, parses one bounded HTTP request, performs bearer authentication, and dispatches health, model, or chat-completion routes.",
+      "tags": [
+        "api-handler",
+        "routing",
+        "authentication",
+        "networking"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_api.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "src/cli/g4_api.c",
+      "lineRange": [
+        357,
+        395
+      ],
+      "summary": "Loads credentials and the Gemma chat runtime, binds the IPv4 listener, serves clients serially, and shuts down cleanly on process signals.",
+      "tags": [
+        "entry-point",
+        "server",
+        "lifecycle",
+        "inference"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/cli/g4_inspect.c",
+      "type": "file",
+      "name": "g4_inspect.c",
+      "filePath": "src/cli/g4_inspect.c",
+      "summary": "Provides a GGUF inspection CLI that prints metadata and tensor layouts, checks the expected Gemma architecture, and optionally validates and binds the 26B-A4B model configuration.",
+      "tags": [
+        "entry-point",
+        "inspection",
+        "gguf",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/cli/g4_inspect.c:print_string",
+      "type": "function",
+      "name": "print_string",
+      "filePath": "src/cli/g4_inspect.c",
+      "lineRange": [
+        42,
+        51
+      ],
+      "summary": "Prints a bounded representation of a GGUF string, escaping non-printable bytes for diagnostic output.",
+      "tags": [
+        "utility",
+        "serialization",
+        "diagnostics"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_inspect.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "src/cli/g4_inspect.c",
+      "lineRange": [
+        53,
+        139
+      ],
+      "summary": "Opens a GGUF file, enumerates metadata and tensors, checks architecture identity, and reports Gemma configuration and tensor-binding results.",
+      "tags": [
+        "entry-point",
+        "inspection",
+        "validation",
+        "gguf"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/cli/g4_run_tokens.c",
+      "type": "file",
+      "name": "g4_run_tokens.c",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "summary": "Implements the primary inference CLI for raw token IDs, text prompts, chat prompts, and rolling interactive chat with CPU or GPU selection. It manages tokenizer and runtime setup, context trimming, greedy decoding, profiling, and deterministic token reporting.",
+      "tags": [
+        "entry-point",
+        "inference",
+        "tokenization",
+        "interactive-cli",
+        "profiling"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Explicit resource cleanup is repeated across error paths to manage the tokenizer, mapped GGUF data, runtime state, logits, and token lists."
+    },
+    {
+      "id": "function:src/cli/g4_run_tokens.c:usage",
+      "type": "function",
+      "name": "usage",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "lineRange": [
+        37,
+        53
+      ],
+      "summary": "Prints supported prompt modes and runtime controls for context, generation length, device, cache, profiling, and output verbosity.",
+      "tags": [
+        "cli",
+        "documentation",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_run_tokens.c:parse_options",
+      "type": "function",
+      "name": "parse_options",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "lineRange": [
+        75,
+        108
+      ],
+      "summary": "Parses mutually exclusive input modes and validates runtime, generation, device, cache, interaction, profile, and output flags.",
+      "tags": [
+        "cli",
+        "configuration",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_run_tokens.c:parse_tokens",
+      "type": "function",
+      "name": "parse_tokens",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "lineRange": [
+        110,
+        126
+      ],
+      "summary": "Converts a comma-separated token ID string into the runtime's dynamically managed token list.",
+      "tags": [
+        "parsing",
+        "tokenization",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/cli/g4_run_tokens.c:run_interactive",
+      "type": "function",
+      "name": "run_interactive",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "lineRange": [
+        142,
+        250
+      ],
+      "summary": "Runs a rolling multi-turn chat loop, supports reset and status commands, trims context at turn boundaries, consumes prompt tokens, and streams greedily decoded output.",
+      "tags": [
+        "interactive-cli",
+        "inference",
+        "context-management",
+        "tokenization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/cli/g4_run_tokens.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "src/cli/g4_run_tokens.c",
+      "lineRange": [
+        252,
+        434
+      ],
+      "summary": "Coordinates model inspection, tokenization, runtime initialization, optional interactive mode, prefill and decode loops, profiling output, and complete resource cleanup.",
+      "tags": [
+        "entry-point",
+        "inference",
+        "lifecycle",
+        "profiling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/cli/g4_tokenize.c",
+      "type": "file",
+      "name": "g4_tokenize.c",
+      "filePath": "src/cli/g4_tokenize.c",
+      "summary": "Provides a focused tokenizer CLI that encodes plain or chat-formatted text, prints token IDs, and decodes each token piece for inspection.",
+      "tags": [
+        "entry-point",
+        "tokenization",
+        "diagnostics"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/cli/g4_tokenize.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "src/cli/g4_tokenize.c",
+      "lineRange": [
+        14,
+        66
+      ],
+      "summary": "Parses tokenizer options, loads vocabulary metadata from GGUF, encodes input, prints IDs, and displays decoded token pieces before cleanup.",
+      "tags": [
+        "entry-point",
+        "tokenization",
+        "inspection"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_g4_backend.c",
+      "type": "file",
+      "name": "test_g4_backend.c",
+      "filePath": "tests/unit/test_g4_backend.c",
+      "summary": "Validates device-name parsing and backend resolution, including explicit CPU selection and the availability-sensitive automatic backend path.",
+      "tags": [
+        "test",
+        "backend",
+        "device-selection"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_g4_backend.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_backend.c",
+      "lineRange": [
+        7,
+        33
+      ],
+      "summary": "Exercises accepted and rejected device aliases and checks resolved backend metadata for CPU and automatic selection.",
+      "tags": [
+        "test",
+        "backend",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_g4_config.c",
+      "type": "file",
+      "name": "test_g4_config.c",
+      "filePath": "tests/unit/test_g4_config.c",
+      "summary": "Tests the Gemma 4 26B-A4B configuration validator against a known-valid shape and selected invalid dimension and expert settings.",
+      "tags": [
+        "test",
+        "configuration",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_g4_config.c:valid_config",
+      "type": "function",
+      "name": "valid_config",
+      "filePath": "tests/unit/test_g4_config.c",
+      "lineRange": [
+        7,
+        25
+      ],
+      "summary": "Constructs a baseline Gemma 4 26B-A4B configuration used by positive and negative validation cases.",
+      "tags": [
+        "test-fixture",
+        "configuration",
+        "factory"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_g4_config.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_config.c",
+      "lineRange": [
+        27,
+        54
+      ],
+      "summary": "Checks acceptance of the baseline configuration and rejection of unsupported hidden-size, expert-count, and related shape mutations.",
+      "tags": [
+        "test",
+        "configuration",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_g4_context.c",
+      "type": "file",
+      "name": "test_g4_context.c",
+      "filePath": "tests/unit/test_g4_context.c",
+      "summary": "Exercises rolling runtime-context accounting, turn-boundary trimming, and reset behavior using a minimal manually allocated runtime state.",
+      "tags": [
+        "test",
+        "context-management",
+        "runtime"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_g4_context.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_context.c",
+      "lineRange": [
+        8,
+        46
+      ],
+      "summary": "Builds synthetic context and key-value cache state, verifies trimming preserves expected usage, and confirms reset clears the context.",
+      "tags": [
+        "test",
+        "context-management",
+        "state-transition"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/unit/test_g4_gguf.c",
+      "type": "file",
+      "name": "test_g4_gguf.c",
+      "filePath": "tests/unit/test_g4_gguf.c",
+      "summary": "Builds a temporary binary GGUF fixture and verifies metadata, typed arrays, tensor lookup and reads, plus tensor-store loading behavior.",
+      "tags": [
+        "test",
+        "gguf",
+        "binary-fixture",
+        "storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_g4_gguf.c:make_fixture",
+      "type": "function",
+      "name": "make_fixture",
+      "filePath": "tests/unit/test_g4_gguf.c",
+      "lineRange": [
+        36,
+        78
+      ],
+      "summary": "Serializes a compact little-endian GGUF file containing representative scalar, array, string, boolean, and tensor entries.",
+      "tags": [
+        "test-fixture",
+        "serialization",
+        "gguf"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_g4_gguf.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_gguf.c",
+      "lineRange": [
+        80,
+        137
+      ],
+      "summary": "Loads the generated GGUF fixture and asserts key lookup, typed metadata access, tensor offsets and contents, and store retrieval.",
+      "tags": [
+        "test",
+        "gguf",
+        "validation",
+        "storage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/unit/test_g4_ops.c",
+      "type": "file",
+      "name": "test_g4_ops.c",
+      "filePath": "tests/unit/test_g4_ops.c",
+      "summary": "Numerically validates core CPU kernels for FP16 conversion, Q4_0 and Q6_K matrix-vector products, dequantization, RMS normalization, GELU, top-k softmax, RoPE, and soft-capping.",
+      "tags": [
+        "test",
+        "numeric-kernels",
+        "quantization",
+        "math"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_g4_ops.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_ops.c",
+      "lineRange": [
+        10,
+        150
+      ],
+      "summary": "Constructs deterministic vectors and quantized blocks, runs each math primitive, and compares outputs against expected values within explicit tolerances.",
+      "tags": [
+        "test",
+        "numeric-kernels",
+        "quantization",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/unit/test_g4_tokenizer.c",
+      "type": "file",
+      "name": "test_g4_tokenizer.c",
+      "filePath": "tests/unit/test_g4_tokenizer.c",
+      "summary": "Creates a compact tokenizer GGUF fixture and verifies text encoding, BOS behavior, multi-message chat templating, and decoding of normal and byte-fallback tokens.",
+      "tags": [
+        "test",
+        "tokenization",
+        "binary-fixture",
+        "chat-template"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/unit/test_g4_tokenizer.c:make_fixture",
+      "type": "function",
+      "name": "make_fixture",
+      "filePath": "tests/unit/test_g4_tokenizer.c",
+      "lineRange": [
+        26,
+        60
+      ],
+      "summary": "Writes temporary GGUF tokenizer metadata with a small vocabulary, token types, scores, and special-token identifiers.",
+      "tags": [
+        "test-fixture",
+        "tokenization",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/unit/test_g4_tokenizer.c:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "tests/unit/test_g4_tokenizer.c",
+      "lineRange": [
+        72,
+        121
+      ],
+      "summary": "Initializes the fixture tokenizer and asserts encoding sequences, message templates, decoded pieces, and byte-token fallback behavior.",
+      "tags": [
+        "test",
+        "tokenization",
+        "chat-template",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.dockerignore",
+      "type": "config",
+      "name": ".dockerignore",
+      "filePath": ".dockerignore",
+      "summary": "Restricts the Docker build context to source and build inputs by excluding Git metadata, local configuration, model weights, credentials, binaries, tests, benchmarks, and documentation.",
+      "tags": [
+        "configuration",
+        "containerization",
+        "security",
+        "build-context"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.env.example",
+      "type": "config",
+      "name": ".env.example",
+      "filePath": ".env.example",
+      "summary": "Provides the public environment template for native and Compose API launches, including model and key-file paths, network binding, backend selection, context, token limit, threads, and container identity.",
+      "tags": [
+        "configuration",
+        "api",
+        "deployment",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.understand-anything/.understandignore",
+      "type": "config",
+      "name": ".understandignore",
+      "filePath": ".understand-anything/.understandignore",
+      "summary": "Defines optional ignore patterns for repository knowledge-graph analysis, preserving built-in exclusions while leaving project source, tests, and documentation available to scan.",
+      "tags": [
+        "configuration",
+        "analysis",
+        "ignore-rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "Records the unreleased Gemma 4 rewrite, including the strict GGUF runtime, CPU and OpenCL backends, local API, Docker packaging, tests, benchmarks, and removal of the upstream architecture-specific implementation.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "release-history",
+        "attribution"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:compose.gpu.yaml",
+      "type": "config",
+      "name": "compose.gpu.yaml",
+      "filePath": "compose.gpu.yaml",
+      "summary": "Extends the Compose API service with NVIDIA device injection and driver capability variables so the runtime can attempt its OpenCL GPU backend.",
+      "tags": [
+        "configuration",
+        "gpu",
+        "nvidia",
+        "orchestration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:compose.yaml",
+      "type": "service",
+      "name": "compose.yaml",
+      "filePath": "compose.yaml",
+      "summary": "Defines a hardened local API container built from the repository, with loopback port publication, read-only model and key mounts, dropped capabilities, health checking, and runtime limits sourced from the environment.",
+      "tags": [
+        "orchestration",
+        "infrastructure",
+        "containerization",
+        "security"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Compose interpolation requires model and key-file paths while providing conservative defaults for optional runtime settings."
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "Defines contribution gates for model-free and real-checkpoint changes, C99 style and numeric constraints, secret handling, CPU fallback requirements, and derivative attribution.",
+      "tags": [
+        "documentation",
+        "development",
+        "quality-gates",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile",
+      "type": "service",
+      "name": "Dockerfile",
+      "filePath": "Dockerfile",
+      "summary": "Uses a two-stage Ubuntu build to compile g4-api with configurable architecture flags and copy only the executable plus minimal OpenMP, curl, and OpenCL runtime dependencies into the final image.",
+      "tags": [
+        "containerization",
+        "infrastructure",
+        "deployment",
+        "multi-stage-build"
+      ],
+      "complexity": "simple",
+      "languageNotes": "The runtime stage registers the NVIDIA OpenCL ICD without bundling a CUDA toolkit or model data."
+    },
+    {
+      "id": "service:Dockerfile:build",
+      "type": "service",
+      "name": "build",
+      "filePath": "Dockerfile",
+      "summary": "Build stage that installs the C toolchain, copies the Makefile and native sources, and compiles the g4-api binary with configurable CPU architecture flags.",
+      "tags": [
+        "containerization",
+        "build-stage",
+        "c99",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "service:Dockerfile:runtime",
+      "type": "service",
+      "name": "runtime",
+      "filePath": "Dockerfile",
+      "summary": "Runtime stage that installs minimal process and OpenCL dependencies, registers the NVIDIA ICD, exposes port 8080, and launches the copied g4-api executable.",
+      "tags": [
+        "containerization",
+        "runtime-stage",
+        "opencl",
+        "api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/API.md",
+      "type": "document",
+      "name": "API.md",
+      "filePath": "docs/API.md",
+      "summary": "Operational guide for the authenticated, serial OpenAI-compatible local API, covering environment and key setup, native and Compose startup, health and model discovery, chat payloads, compatibility limits, and exposure risks.",
+      "tags": [
+        "documentation",
+        "api",
+        "openai-compatible",
+        "security"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/ARCHITECTURE.md",
+      "type": "document",
+      "name": "ARCHITECTURE.md",
+      "filePath": "docs/ARCHITECTURE.md",
+      "summary": "Describes the strict Gemma 4 26B-A4B Q4_0 contract, incremental inference flow, streamed expert storage, bounded caches, hybrid NVIDIA OpenCL split, rolling context behavior, and source-module responsibilities.",
+      "tags": [
+        "documentation",
+        "architecture",
+        "inference",
+        "mixture-of-experts"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/ATTRIBUTION.md",
+      "type": "document",
+      "name": "ATTRIBUTION.md",
+      "filePath": "docs/ATTRIBUTION.md",
+      "summary": "Documents the derivative's upstream repository and base commit, enumerates removed and newly implemented components, and explains Apache-2.0, model-weight, and trademark obligations.",
+      "tags": [
+        "documentation",
+        "attribution",
+        "licensing",
+        "provenance"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/PERFORMANCE.md",
+      "type": "document",
+      "name": "PERFORMANCE.md",
+      "filePath": "docs/PERFORMANCE.md",
+      "summary": "Defines reproducible benchmark controls and evidence requirements, records local CPU versus GTX 1060 OpenCL measurements, explains the low-memory streaming tradeoff, and sets regression and publication gates.",
+      "tags": [
+        "documentation",
+        "performance",
+        "benchmarking",
+        "gpu"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/PUBLISHING.md",
+      "type": "document",
+      "name": "PUBLISHING.md",
+      "filePath": "docs/PUBLISHING.md",
+      "summary": "Provides a release checklist for publishing the Apache-2.0 derivative safely, including naming, remotes, attribution, secret and weight exclusion, validation evidence, and model redistribution boundaries.",
+      "tags": [
+        "documentation",
+        "publishing",
+        "release-process",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/QUICKSTART.md",
+      "type": "document",
+      "name": "QUICKSTART.md",
+      "filePath": "docs/QUICKSTART.md",
+      "summary": "Step-by-step operator guide for building, testing, inspecting, chatting, running single prompts, tuning CPU or OpenCL memory, diagnosing tokenization, and handling common backend and resource failures.",
+      "tags": [
+        "documentation",
+        "quickstart",
+        "cli",
+        "operations"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/README.md",
+      "summary": "Indexes the project documentation for setup, architecture, API operation, performance, testing, roadmap, attribution, and publishing, directing new users to the quick start.",
+      "tags": [
+        "documentation",
+        "index",
+        "navigation",
+        "entry-point"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/ROADMAP.md",
+      "type": "document",
+      "name": "ROADMAP.md",
+      "filePath": "docs/ROADMAP.md",
+      "summary": "Separates implemented runtime scope from future correctness, performance, and API work while explicitly withholding claims of full parity, broad model compatibility, public-serving safety, and complete GPU offload.",
+      "tags": [
+        "documentation",
+        "roadmap",
+        "correctness",
+        "limitations"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/TESTING.md",
+      "type": "document",
+      "name": "TESTING.md",
+      "filePath": "docs/TESTING.md",
+      "summary": "Defines six model-free fixture suites, independent Make and CMake quality gates, real-checkpoint validation evidence, previously confirmed behaviors, and the remaining full-logit parity gap.",
+      "tags": [
+        "documentation",
+        "testing",
+        "validation",
+        "correctness"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "Primary project overview for the strict low-memory Gemma 4 native C runtime, documenting its supported model contract, build and chat paths, hybrid CPU/OpenCL execution, local API, evidence boundaries, and derivative licensing.",
+      "tags": [
+        "documentation",
+        "entry-point",
+        "overview",
+        "inference"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:SECURITY.md",
+      "type": "document",
+      "name": "SECURITY.md",
+      "filePath": "SECURITY.md",
+      "summary": "Defines private vulnerability reporting and the trust boundary for GGUF and API inputs, explains API and container defenses, and records fuzzing, multi-user serving, numeric parity, and backend-selection limitations.",
+      "tags": [
+        "documentation",
+        "security",
+        "threat-boundary",
+        "api"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/gemma4/g4_backend.c",
+      "target": "function:src/gemma4/g4_backend.c:g4_device_parse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_backend.c",
+      "target": "function:src/gemma4/g4_backend.c:g4_device_parse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_backend.c",
+      "target": "function:src/gemma4/g4_backend.c:g4_backend_resolve",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_backend.c",
+      "target": "function:src/gemma4/g4_backend.c:g4_backend_resolve",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_bind.c",
+      "target": "function:src/gemma4/g4_bind.c:g4_bind_26b",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_bind.c",
+      "target": "function:src/gemma4/g4_bind.c:g4_bind_26b",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:append_bytes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_close",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_close",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_result_free",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_result_free",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_config.c",
+      "target": "function:src/gemma4/g4_config.c:g4_config_validate_26b",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_config.c",
+      "target": "function:src/gemma4/g4_config.c:g4_config_validate_26b",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_config.c",
+      "target": "function:src/gemma4/g4_config.c:g4_config_load_26b",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_config.c",
+      "target": "function:src/gemma4/g4_config.c:g4_config_load_26b",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:read_at",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:string_",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:scalar_size",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:skip_values",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:read_scalar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_ggml_block_size",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_ggml_block_size",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_ggml_type_size",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_ggml_type_size",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:tensor_size",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_u32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_u32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_f32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_f32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_bool",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_bool",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_string",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_string",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:array_read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_i32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_i32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_f32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_f32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_bool",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_get_array_bool",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_i32_array",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_i32_array",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_free_string_array",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_free_string_array",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_string_array",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_string_array",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_open",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_open",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_close",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_close",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_read",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_read",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_create",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_create",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_experts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_experts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_configure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_configure",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_store",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_store",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:run_cached",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_cached_experts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_cached_experts",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_destroy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_destroy",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_fp16_to_f32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_fp16_to_f32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_q4_0",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_q4_0",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:dot_q6_block",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:dequant_q6_block",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_q6_k",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_q6_k",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_dequant_row_q6_k",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_dequant_row_q6_k",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_f32",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_f32",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_rmsnorm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_rmsnorm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_gelu",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_gelu",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_softcap",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_softcap",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_topk_softmax",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_topk_softmax",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_rope",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "function:src/gemma4/g4_ops.c:g4_rope",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:alloc_scratch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:alloc_cache",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_open",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_open",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_close",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_close",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_enable_profile",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_enable_profile",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_reset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_reset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_context_used",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_context_used",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_trim_context",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_trim_context",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_set_expert_cache_mb",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_set_expert_cache_mb",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:expert_cache_victim",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:read_experts",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:attention",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:layer_step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:runtime_forward",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_step",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_step",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_consume",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_consume",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_init",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_init",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_free",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_free",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_load",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_load",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_load_resident",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_store_load_resident",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_expert_gate_up_bytes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_expert_gate_up_bytes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_expert_down_bytes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_expert_down_bytes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_read_expert_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "function:src/gemma4/g4_store.c:g4_read_expert_batch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:build_vocab_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_token_id",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_token_id",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:build_merge_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:merge_rank",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_free",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_free",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_token_list_free",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_token_list_free",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_token_list_append",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_token_list_append",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:heap_push",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:heap_pop",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:add_bigram",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:utf8_len",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:append_fallback_bytes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:encode_segment",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:encode_trimmed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:append_turn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_messages",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_messages",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat_turn",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_chat_turn",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_decode_piece",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_decode_piece",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_is_eog",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_is_eog",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:include/g4/g4_bind.h",
+      "target": "file:include/g4/g4_config.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_chat.h",
+      "target": "file:include/g4/g4_runtime.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_chat.h",
+      "target": "file:include/g4/g4_tokenizer.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_config.h",
+      "target": "file:include/g4/g4_gguf.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_runtime.h",
+      "target": "file:include/g4/g4_backend.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_runtime.h",
+      "target": "file:include/g4/g4_gpu.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_runtime.h",
+      "target": "file:include/g4/g4_ops.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_runtime.h",
+      "target": "file:include/g4/g4_store.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_store.h",
+      "target": "file:include/g4/g4_bind.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_tokenizer.h",
+      "target": "file:include/g4/g4_gguf.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_backend.c",
+      "target": "file:include/g4/g4_backend.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_bind.c",
+      "target": "file:include/g4/g4_bind.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_chat.c",
+      "target": "file:include/g4/g4_chat.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_config.c",
+      "target": "file:include/g4/g4_config.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_gguf.c",
+      "target": "file:include/g4/g4_gguf.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_gpu_opencl.c",
+      "target": "file:include/g4/g4_gpu.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_ops.c",
+      "target": "file:include/g4/g4_ops.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_runtime.c",
+      "target": "file:include/g4/g4_runtime.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_store.c",
+      "target": "file:include/g4/g4_store.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/gemma4/g4_tokenizer.c",
+      "target": "file:include/g4/g4_tokenizer.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "function:src/gemma4/g4_bind.c:g4_bind_26b",
+      "target": "function:src/gemma4/g4_config.c:g4_config_load_26b",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_set_expert_cache_mb",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_open",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_encode_messages",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_reset",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_consume",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "target": "function:src/gemma4/g4_runtime.c:g4_runtime_step",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_chat.c:g4_chat_complete",
+      "target": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_decode_piece",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_config.c:g4_config_load_26b",
+      "target": "function:src/gemma4/g4_config.c:g4_config_validate_26b",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_backend.c:g4_backend_resolve",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_open",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_bind.c:g4_bind_26b",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_store.c:g4_store_init",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_store.c:g4_store_load_resident",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_open_device",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_create",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:g4_runtime_set_expert_cache_mb",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_configure",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:read_experts",
+      "target": "function:src/gemma4/g4_store.c:g4_read_expert_batch",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:read_experts",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_cache_store",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:layer_step",
+      "target": "function:src/gemma4/g4_ops.c:g4_topk_softmax",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:layer_step",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_experts",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:layer_step",
+      "target": "function:src/gemma4/g4_gpu_opencl.c:g4_gpu_run_cached_experts",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_runtime.c:runtime_forward",
+      "target": "function:src/gemma4/g4_ops.c:g4_matvec_q6_k",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_store.c:g4_store_load",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_read",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_store.c:g4_read_expert_batch",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_read",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_string_array",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:src/gemma4/g4_tokenizer.c:g4_tokenizer_init",
+      "target": "function:src/gemma4/g4_gguf.c:g4_gguf_load_i32_array",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:usage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:unsigned_value",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:parse_options",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:constant_equal",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:send_all",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:respond",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:header_value",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:handle_completion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:handle_client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "function:src/cli/g4_api.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "function:src/cli/g4_inspect.c:print_string",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "function:src/cli/g4_inspect.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "function:src/cli/g4_inspect.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:usage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:parse_options",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:parse_tokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:run_interactive",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "function:src/cli/g4_run_tokens.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/cli/g4_tokenize.c",
+      "target": "function:src/cli/g4_tokenize.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:src/cli/g4_tokenize.c",
+      "target": "function:src/cli/g4_tokenize.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_backend.c",
+      "target": "function:tests/unit/test_g4_backend.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_backend.c",
+      "target": "function:tests/unit/test_g4_backend.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_config.c",
+      "target": "function:tests/unit/test_g4_config.c:valid_config",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_config.c",
+      "target": "function:tests/unit/test_g4_config.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_config.c",
+      "target": "function:tests/unit/test_g4_config.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_context.c",
+      "target": "function:tests/unit/test_g4_context.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_context.c",
+      "target": "function:tests/unit/test_g4_context.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_gguf.c",
+      "target": "function:tests/unit/test_g4_gguf.c:make_fixture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_gguf.c",
+      "target": "function:tests/unit/test_g4_gguf.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_gguf.c",
+      "target": "function:tests/unit/test_g4_gguf.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_ops.c",
+      "target": "function:tests/unit/test_g4_ops.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_ops.c",
+      "target": "function:tests/unit/test_g4_ops.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/unit/test_g4_tokenizer.c",
+      "target": "function:tests/unit/test_g4_tokenizer.c:make_fixture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_tokenizer.c",
+      "target": "function:tests/unit/test_g4_tokenizer.c:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:tests/unit/test_g4_tokenizer.c",
+      "target": "function:tests/unit/test_g4_tokenizer.c:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "file:include/g4/g4_chat.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_api.c",
+      "target": "file:third_party/json.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "file:include/g4/g4_bind.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "file:include/g4/g4_config.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_inspect.c",
+      "target": "file:include/g4/g4_gguf.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "file:include/g4/g4_runtime.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_run_tokens.c",
+      "target": "file:include/g4/g4_tokenizer.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/cli/g4_tokenize.c",
+      "target": "file:include/g4/g4_tokenizer.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_backend.c",
+      "target": "file:include/g4/g4_backend.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_config.c",
+      "target": "file:include/g4/g4_config.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_context.c",
+      "target": "file:include/g4/g4_runtime.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_gguf.c",
+      "target": "file:include/g4/g4_gguf.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_gguf.c",
+      "target": "file:include/g4/g4_store.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_ops.c",
+      "target": "file:include/g4/g4_ops.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/unit/test_g4_tokenizer.c",
+      "target": "file:include/g4/g4_tokenizer.h",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:include/g4/g4_backend.h",
+      "target": "file:tests/unit/test_g4_backend.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_config.h",
+      "target": "file:tests/unit/test_g4_config.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_runtime.h",
+      "target": "file:tests/unit/test_g4_context.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_gguf.h",
+      "target": "file:tests/unit/test_g4_gguf.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_store.h",
+      "target": "file:tests/unit/test_g4_gguf.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_ops.h",
+      "target": "file:tests/unit/test_g4_ops.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:include/g4/g4_tokenizer.h",
+      "target": "file:tests/unit/test_g4_tokenizer.c",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:.github/PULL_REQUEST_TEMPLATE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "service:Makefile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "document:CMakeLists.txt",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:benchmarks/g4-native-baseline.sh",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_backend.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_config.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_context.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_gguf.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_ops.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/unit/test_g4_tokenizer.c",
+      "type": "triggers",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CMakeLists.txt",
+      "target": "file:src/cli/g4_api.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CMakeLists.txt",
+      "target": "file:src/cli/g4_inspect.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CMakeLists.txt",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CMakeLists.txt",
+      "target": "file:src/cli/g4_tokenize.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Makefile",
+      "target": "file:src/cli/g4_api.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Makefile",
+      "target": "file:src/cli/g4_inspect.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Makefile",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Makefile",
+      "target": "file:src/cli/g4_tokenize.c",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Makefile",
+      "target": "file:benchmarks/g4-native-baseline.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:.clang-format",
+      "target": "file:src/cli/g4_api.c",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:.clang-format",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:.gitattributes",
+      "target": "file:benchmarks/g4-native-baseline.sh",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:NOTICE",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:.dockerignore",
+      "target": "service:Dockerfile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.example",
+      "target": "service:compose.yaml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.example",
+      "target": "file:src/cli/g4_api.c",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:.env.example",
+      "target": "service:Makefile",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "document:docs/ATTRIBUTION.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:compose.gpu.yaml",
+      "target": "service:compose.yaml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:compose.yaml",
+      "target": "service:Dockerfile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:compose.yaml",
+      "target": "file:src/cli/g4_api.c",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/TESTING.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/PUBLISHING.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "service:Makefile",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Makefile",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "file:src/cli/g4_api.c",
+      "type": "deploys",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:build",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "service:Dockerfile",
+      "target": "service:Dockerfile:runtime",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/API.md",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/API.md",
+      "target": "service:compose.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/API.md",
+      "target": "config:.env.example",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_gguf.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_config.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_bind.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_store.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_ops.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_gpu_opencl.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_runtime.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_tokenizer.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/gemma4/g4_chat.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ARCHITECTURE.md",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ATTRIBUTION.md",
+      "target": "file:NOTICE",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ATTRIBUTION.md",
+      "target": "file:third_party/json.h",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PERFORMANCE.md",
+      "target": "file:benchmarks/g4-native-baseline.sh",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PERFORMANCE.md",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PERFORMANCE.md",
+      "target": "file:src/gemma4/g4_gpu_opencl.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PUBLISHING.md",
+      "target": "config:.dockerignore",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/PUBLISHING.md",
+      "target": "document:docs/ATTRIBUTION.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/QUICKSTART.md",
+      "target": "file:src/cli/g4_inspect.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/QUICKSTART.md",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/QUICKSTART.md",
+      "target": "file:src/cli/g4_tokenize.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/QUICKSTART.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/ARCHITECTURE.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/API.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/PERFORMANCE.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/TESTING.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/ROADMAP.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/ATTRIBUTION.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/README.md",
+      "target": "document:docs/PUBLISHING.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ROADMAP.md",
+      "target": "file:src/gemma4/g4_runtime.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ROADMAP.md",
+      "target": "file:src/gemma4/g4_gpu_opencl.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ROADMAP.md",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_backend.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_config.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_context.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_gguf.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_ops.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "file:tests/unit/test_g4_tokenizer.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/TESTING.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/cli/g4_run_tokens.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/cli/g4_inspect.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "service:compose.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/README.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SECURITY.md",
+      "target": "file:src/cli/g4_api.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SECURITY.md",
+      "target": "file:src/gemma4/g4_gguf.c",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:SECURITY.md",
+      "target": "service:compose.yaml",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:public-contracts",
+      "name": "Public Runtime Contracts",
+      "description": "C99 public headers defining Gemma 4 model metadata, storage, tokenization, inference, backend, and chat interfaces.",
+      "nodeIds": [
+        "file:include/g4/g4_backend.h",
+        "file:include/g4/g4_bind.h",
+        "file:include/g4/g4_chat.h",
+        "file:include/g4/g4_config.h",
+        "file:include/g4/g4_gguf.h",
+        "file:include/g4/g4_gpu.h",
+        "file:include/g4/g4_ops.h",
+        "file:include/g4/g4_runtime.h",
+        "file:include/g4/g4_store.h",
+        "file:include/g4/g4_tokenizer.h"
+      ]
+    },
+    {
+      "id": "layer:runtime-core",
+      "name": "Native Runtime Core",
+      "description": "Native implementations for GGUF loading, tensor binding, CPU and OpenCL computation, expert storage, tokenization, chat, and incremental Gemma 4 inference.",
+      "nodeIds": [
+        "file:src/gemma4/g4_backend.c",
+        "file:src/gemma4/g4_bind.c",
+        "file:src/gemma4/g4_chat.c",
+        "file:src/gemma4/g4_config.c",
+        "file:src/gemma4/g4_gguf.c",
+        "file:src/gemma4/g4_gpu_opencl.c",
+        "file:src/gemma4/g4_ops.c",
+        "file:src/gemma4/g4_runtime.c",
+        "file:src/gemma4/g4_store.c",
+        "file:src/gemma4/g4_tokenizer.c"
+      ]
+    },
+    {
+      "id": "layer:command-applications",
+      "name": "CLI and API Applications",
+      "description": "Operator-facing executables for authenticated HTTP chat completion, model inspection, tokenization, and interactive or token-level inference, including the bundled JSON parser.",
+      "nodeIds": [
+        "file:src/cli/g4_api.c",
+        "file:src/cli/g4_inspect.c",
+        "file:src/cli/g4_run_tokens.c",
+        "file:src/cli/g4_tokenize.c",
+        "file:third_party/json.h"
+      ]
+    },
+    {
+      "id": "layer:verification-performance",
+      "name": "Verification and Performance",
+      "description": "Model-free unit fixtures and repeatable native baselines that validate runtime contracts, numerical kernels, tokenizer behavior, storage, backend selection, and operational performance.",
+      "nodeIds": [
+        "file:tests/unit/test_g4_backend.c",
+        "file:tests/unit/test_g4_config.c",
+        "file:tests/unit/test_g4_context.c",
+        "file:tests/unit/test_g4_gguf.c",
+        "file:tests/unit/test_g4_ops.c",
+        "file:tests/unit/test_g4_tokenizer.c",
+        "file:benchmarks/g4-native-baseline.sh"
+      ]
+    },
+    {
+      "id": "layer:build-config",
+      "name": "Build and Project Configuration",
+      "description": "Make and CMake build orchestration plus repository formatting, line-ending, and knowledge-graph scan configuration.",
+      "nodeIds": [
+        "document:CMakeLists.txt",
+        "service:Makefile",
+        "file:.clang-format",
+        "file:.gitattributes",
+        "config:.understand-anything/.understandignore"
+      ]
+    },
+    {
+      "id": "layer:infrastructure",
+      "name": "Container Infrastructure",
+      "description": "Hardened CPU and optional NVIDIA OpenCL container packaging, build stages, runtime composition, environment templates, and Docker context controls for the local API.",
+      "nodeIds": [
+        "config:.dockerignore",
+        "config:.env.example",
+        "config:compose.gpu.yaml",
+        "service:compose.yaml",
+        "service:Dockerfile",
+        "service:Dockerfile:build",
+        "service:Dockerfile:runtime"
+      ]
+    },
+    {
+      "id": "layer:ci-governance",
+      "name": "CI and Repository Governance",
+      "description": "GitHub automation and contribution templates that enforce portable builds, test gates, dependency maintenance, and structured project intake.",
+      "nodeIds": [
+        "config:.github/dependabot.yml",
+        "config:.github/ISSUE_TEMPLATE/bug_report.yml",
+        "config:.github/ISSUE_TEMPLATE/config.yml",
+        "config:.github/ISSUE_TEMPLATE/feature_request.yml",
+        "document:.github/PULL_REQUEST_TEMPLATE.md",
+        "pipeline:.github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "layer:documentation",
+      "name": "Documentation and Release Guidance",
+      "description": "Architecture, API, operations, testing, performance, security, attribution, roadmap, contribution, and publishing guidance for the Gemma 4 runtime.",
+      "nodeIds": [
+        "file:NOTICE",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:docs/API.md",
+        "document:docs/ARCHITECTURE.md",
+        "document:docs/ATTRIBUTION.md",
+        "document:docs/PERFORMANCE.md",
+        "document:docs/PUBLISHING.md",
+        "document:docs/QUICKSTART.md",
+        "document:docs/README.md",
+        "document:docs/ROADMAP.md",
+        "document:docs/TESTING.md",
+        "document:README.md",
+        "document:SECURITY.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Scope",
+      "description": "Begin with the README to understand the repository as a strict, low-memory native C99 runtime for Gemma 4 26B-A4B Q4_0. It frames the supported build and serving paths, the CPU/OpenCL split, and the important evidence boundaries before any implementation details are introduced.",
+      "nodeIds": [
+        "document:README.md"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Public Runtime Contracts",
+      "description": "The public headers establish the model configuration, bounded GGUF index, tensor binding, incremental runtime state, and tokenizer contracts used throughout the repository. Reading these interfaces first provides the vocabulary and ownership boundaries needed to follow the implementations in later steps.",
+      "nodeIds": [
+        "file:include/g4/g4_config.h",
+        "file:include/g4/g4_gguf.h",
+        "file:include/g4/g4_bind.h",
+        "file:include/g4/g4_runtime.h",
+        "file:include/g4/g4_tokenizer.h"
+      ],
+      "languageLesson": "In C, header files define the shared ABI-level contracts: structures expose state layout, while function declarations define ownership and error-handling expectations across translation units."
+    },
+    {
+      "order": 3,
+      "title": "Checkpoint Loading Path",
+      "description": "Building on the public contracts, this path parses GGUF metadata, validates the exact Gemma architecture, and binds every required tensor into a typed index. The store then keeps selected tensors resident while reading expert slices on demand, which is the central low-memory design decision.",
+      "nodeIds": [
+        "file:src/gemma4/g4_gguf.c",
+        "file:src/gemma4/g4_config.c",
+        "file:src/gemma4/g4_bind.c",
+        "file:src/gemma4/g4_store.c"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Incremental Inference Core",
+      "description": "The runtime orchestrates token-by-token inference over resident weights, rolling KV caches, and streamed or cached experts. Its public state and storage contracts make the memory budget, context accounting, and profiling counters explicit instead of hiding them behind a framework.",
+      "nodeIds": [
+        "file:include/g4/g4_runtime.h",
+        "file:include/g4/g4_store.h",
+        "file:src/gemma4/g4_runtime.c",
+        "file:src/gemma4/g4_store.c"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Math and Backend Split",
+      "description": "The scalar operations provide the reference implementation for quantized matrix work, normalization, routing, activation, soft-capping, and RoPE. Backend policy chooses CPU or an optional dynamically loaded OpenCL expert path, but the code structure alone is not evidence that GPU acceleration is active on a particular machine.",
+      "nodeIds": [
+        "file:include/g4/g4_ops.h",
+        "file:src/gemma4/g4_ops.c",
+        "file:src/gemma4/g4_backend.c",
+        "file:include/g4/g4_gpu.h",
+        "file:src/gemma4/g4_gpu_opencl.c"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Tokenization and Chat",
+      "description": "With inference mechanics in place, the tokenizer turns text and canonical chat templates into Gemma token sequences and decodes generated pieces back to text. The chat layer composes that tokenizer state with greedy incremental inference, giving higher-level callers a compact completion interface.",
+      "nodeIds": [
+        "file:include/g4/g4_tokenizer.h",
+        "file:src/gemma4/g4_tokenizer.c",
+        "file:include/g4/g4_chat.h",
+        "file:src/gemma4/g4_chat.c"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Command-Line Applications",
+      "description": "The primary inference executable assembles model loading, tokenization, backend selection, context trimming, generation, and profiling into raw-token, prompt, chat, and interactive modes. The inspection and tokenizer utilities isolate earlier stages of the pipeline, making checkpoint and text-processing behavior easier to diagnose independently.",
+      "nodeIds": [
+        "file:src/cli/g4_run_tokens.c",
+        "file:src/cli/g4_inspect.c",
+        "file:src/cli/g4_tokenize.c"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Local HTTP API",
+      "description": "The API executable wraps the same native chat runtime in a serial, authenticated HTTP service with health, model-listing, and OpenAI-compatible chat-completion routes. The API guide explains startup, request shape, compatibility limits, and exposure risks, so this interface should be understood as a bounded local serving layer rather than a general multi-user platform.",
+      "nodeIds": [
+        "file:src/cli/g4_api.c",
+        "document:docs/API.md"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Model-Free Verification",
+      "description": "The unit fixtures validate checkpoint parsing, exact configuration rules, numerical kernels, tokenizer behavior, and backend selection without requiring model weights. These tests establish component-level correctness and portability, while the testing guide keeps that evidence distinct from unresolved full-model logit parity.",
+      "nodeIds": [
+        "file:tests/unit/test_g4_gguf.c",
+        "file:tests/unit/test_g4_config.c",
+        "file:tests/unit/test_g4_ops.c",
+        "file:tests/unit/test_g4_tokenizer.c",
+        "document:docs/TESTING.md"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "Build and Performance",
+      "description": "The Makefile connects native builds, CLI programs, unit tests, sanitizers, benchmarks, Docker workflows, and installation into one operator-facing surface. The baseline script records repeatable latency, memory, expert I/O, cache, and token data, while the performance guide defines the controls and evidence needed before publishing comparisons.",
+      "nodeIds": [
+        "service:Makefile",
+        "file:benchmarks/g4-native-baseline.sh",
+        "document:docs/PERFORMANCE.md"
+      ],
+      "languageLesson": "Make targets encode a dependency graph for reproducible build actions; phony targets represent commands rather than generated files, while variables keep compiler and feature choices configurable."
+    },
+    {
+      "order": 11,
+      "title": "Container Deployment",
+      "description": "The multi-stage Dockerfile compiles the API separately from its minimal runtime image, and Compose adds loopback exposure, read-only model and key mounts, health checks, dropped capabilities, and resource settings. The GPU overlay injects NVIDIA devices so the runtime can attempt OpenCL, but successful container startup alone does not prove active GPU execution.",
+      "nodeIds": [
+        "service:Dockerfile",
+        "service:compose.yaml",
+        "config:compose.gpu.yaml"
+      ],
+      "languageLesson": "Multi-stage Docker builds separate compilation tools from runtime dependencies, while Compose overlays let optional hardware configuration extend a secure CPU-oriented base service."
+    },
+    {
+      "order": 12,
+      "title": "CI and Operating Guides",
+      "description": "The CI pipeline closes the tour by exercising GCC, Clang, CMake/CTest, warning checks, shell validation, Compose validation, and a portable container build. The architecture and quick-start guides then connect those automated gates back to the runtime design and the supported operational paths for newcomers and maintainers.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "document:docs/ARCHITECTURE.md",
+        "document:docs/QUICKSTART.md"
+      ],
+      "languageLesson": "GitHub Actions YAML separates event triggers, parallel jobs, and sequential steps; independent compiler and build-system jobs help reveal portability or orchestration problems that one local build may miss."
+    }
+  ]
+}

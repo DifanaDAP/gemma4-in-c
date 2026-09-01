@@ -55,4 +55,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends shellcheck
-      - run: shellcheck -S warning benchmarks/g4-native-baseline.sh
+      - run: shellcheck -S warning benchmarks/g4-native-baseline.sh benchmarks/g4-native-sweep.sh
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Compose files
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose -f compose.yaml -f compose.gpu.yaml config --quiet
+      - name: Build portable API image
+        run: docker build --build-arg G4_ARCH= -t gemma4-native-c:ci .

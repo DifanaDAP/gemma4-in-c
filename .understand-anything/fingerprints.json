@@ -1,0 +1,3320 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "2f5342b7d80d3bdb5a1532e6a6c87c7813724272",
+  "generatedAt": "2026-08-31T09:06:18.776Z",
+  "files": {
+    ".clang-format": {
+      "filePath": ".clang-format",
+      "contentHash": "8cda6e893b65b1781803e18944c0cee5bac968f7b06bbeebc5507731f0744572",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": false
+    },
+    ".dockerignore": {
+      "filePath": ".dockerignore",
+      "contentHash": "e6b8a054889c85b516dc53e4917ed1e3d0c3f8771d446b6a05f53b61db3fc173",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    ".env.example": {
+      "filePath": ".env.example",
+      "contentHash": "d7d93e9e7c2bda9cdafb3deb0327488792e7630b1abec40ad30fea34d5ddfb42",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 13,
+      "hasStructuralAnalysis": true
+    },
+    ".gitattributes": {
+      "filePath": ".gitattributes",
+      "contentHash": "459c67c0bf983b5df13331467a478c6c9ed552131e53455baad7bb56dc57ec2c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 27,
+      "hasStructuralAnalysis": false
+    },
+    ".github/dependabot.yml": {
+      "filePath": ".github/dependabot.yml",
+      "contentHash": "512430e2caeb8443a74c40f95a4e65ab60842470042b61d79e961cd015e13f5f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 10,
+      "hasStructuralAnalysis": true
+    },
+    ".github/ISSUE_TEMPLATE/bug_report.yml": {
+      "filePath": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "contentHash": "0d99f0e99773afa4328841902353bab4c3b77fd6023c22f17a430e15aeee5891",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 38,
+      "hasStructuralAnalysis": true
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "filePath": ".github/ISSUE_TEMPLATE/config.yml",
+      "contentHash": "13064e7bea658e01e718b414fbb7b3b244f36411fe25ee2055c151f7b534547a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 2,
+      "hasStructuralAnalysis": true
+    },
+    ".github/ISSUE_TEMPLATE/feature_request.yml": {
+      "filePath": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "contentHash": "40c0f3a83e0e0b75efe082c68e9dbc1604a04c65eb95310396a961b3f895dcb9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": true
+    },
+    ".github/PULL_REQUEST_TEMPLATE.md": {
+      "filePath": ".github/PULL_REQUEST_TEMPLATE.md",
+      "contentHash": "6807c8a96b484517437974a076e0b54b8b629e84cf0daa763db975886b0d4434",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 17,
+      "hasStructuralAnalysis": true
+    },
+    ".github/workflows/ci.yml": {
+      "filePath": ".github/workflows/ci.yml",
+      "contentHash": "c72c27bd55a8112faf2bf1220c00d91a54bf429ab381ae76c1f07e29a7651cc5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 72,
+      "hasStructuralAnalysis": true
+    },
+    ".understand-anything/.understandignore": {
+      "filePath": ".understand-anything/.understandignore",
+      "contentHash": "88f5a7eabef87760b292583fcd9cf7fa243a459bfeeb0c5c8b3bbffe0f7ed869",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 48,
+      "hasStructuralAnalysis": false
+    },
+    "benchmarks/g4-native-baseline.sh": {
+      "filePath": "benchmarks/g4-native-baseline.sh",
+      "contentHash": "dc57c1873b86ad490e649fa21c1e7e6a8f046d6d40f9276a7c0c8836f27d4036",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": true
+    },
+    "CHANGELOG.md": {
+      "filePath": "CHANGELOG.md",
+      "contentHash": "5308b0caed840cb63e028279dbf0ae3b1efa01bd2cf15b7c553df1ed7e366401",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 39,
+      "hasStructuralAnalysis": true
+    },
+    "CMakeLists.txt": {
+      "filePath": "CMakeLists.txt",
+      "contentHash": "fc6a70d12a65b1484bb26b6d433942571a10adb8026ec75e8a48c909d18cb55f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
+      "hasStructuralAnalysis": false
+    },
+    "compose.gpu.yaml": {
+      "filePath": "compose.gpu.yaml",
+      "contentHash": "2ad4242ea0ac9c1cb481e026866da05c3d8fc435ed548ca5c430eb9bd9c45d8b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 8,
+      "hasStructuralAnalysis": true
+    },
+    "compose.yaml": {
+      "filePath": "compose.yaml",
+      "contentHash": "89bf71d59560c22978bc34cb06c64d6e3d6c027dc5f92b30776f9b54a2e726e1",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "CONTRIBUTING.md": {
+      "filePath": "CONTRIBUTING.md",
+      "contentHash": "9df77d9170f68fd3eb8798302e494924a3e482b75b1c1a0e38beb49e57b392c9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 43,
+      "hasStructuralAnalysis": true
+    },
+    "Dockerfile": {
+      "filePath": "Dockerfile",
+      "contentHash": "69784ca35ba2f7a451462f6093abafeb8d52f412f75300c0936e1eb7530b7bc3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 31,
+      "hasStructuralAnalysis": true
+    },
+    "docs/API.md": {
+      "filePath": "docs/API.md",
+      "contentHash": "cf5bf5e43087b691c5253a8b04545af4980c042a5daacbb793e79561aad577fe",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 168,
+      "hasStructuralAnalysis": true
+    },
+    "docs/ARCHITECTURE.md": {
+      "filePath": "docs/ARCHITECTURE.md",
+      "contentHash": "b355b56c2db46b456f109d8f002c8221c441a6678c4312777d1c68416a6fdcd4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 125,
+      "hasStructuralAnalysis": true
+    },
+    "docs/ATTRIBUTION.md": {
+      "filePath": "docs/ATTRIBUTION.md",
+      "contentHash": "e3348d2f756c7c013add8fe5164167495981fda667a8fd34fce7438be4fdac22",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 65,
+      "hasStructuralAnalysis": true
+    },
+    "docs/PERFORMANCE.md": {
+      "filePath": "docs/PERFORMANCE.md",
+      "contentHash": "3bd957818b587ffe925eeeebe1e3298b4ef2659ee26bdec894eae208a0c4c61a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 89,
+      "hasStructuralAnalysis": true
+    },
+    "docs/PUBLISHING.md": {
+      "filePath": "docs/PUBLISHING.md",
+      "contentHash": "0987e8a1b809ac6c584e23c733c3c9ee887bb81681b1db719552b89122a22291",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 57,
+      "hasStructuralAnalysis": true
+    },
+    "docs/QUICKSTART.md": {
+      "filePath": "docs/QUICKSTART.md",
+      "contentHash": "a8dbbcf69f5bf0a896e4d67ec2334236e2708d618d98b2332a5501cbfa22cb37",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 162,
+      "hasStructuralAnalysis": true
+    },
+    "docs/README.md": {
+      "filePath": "docs/README.md",
+      "contentHash": "d38a2a3e8c7581f7fe9f1cca3926a9dc44cc43cabcd97c94ae66af8d02b57ed8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 18,
+      "hasStructuralAnalysis": true
+    },
+    "docs/ROADMAP.md": {
+      "filePath": "docs/ROADMAP.md",
+      "contentHash": "071e8997db3f21d7fe9c24d92cb52000f4875537ce97e3d6b4781225aed8d6ec",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": true
+    },
+    "docs/TESTING.md": {
+      "filePath": "docs/TESTING.md",
+      "contentHash": "24249b737f82f1c901018ccfbe29c955ab419e5c5bb40da56bcdc3f415152519",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 84,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_backend.h": {
+      "filePath": "include/g4/g4_backend.h",
+      "contentHash": "74bf7b0f986c2b73991cb289f25cc92c5dae3a5da93ac1a596c878fff9b964e4",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 28,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_bind.h": {
+      "filePath": "include/g4/g4_bind.h",
+      "contentHash": "c650935da345b061be4013fc1ec6d35a8bb7de3c1304a4da8eb493990f4868cb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_chat.h": {
+      "filePath": "include/g4/g4_chat.h",
+      "contentHash": "8e0bf28ad6eda32d8fdc9d51b4febff7767d819ae45abef5b35db35c8c531487",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_config.h": {
+      "filePath": "include/g4/g4_config.h",
+      "contentHash": "2faa974c41a3e8fb472dbc50b197d32105e91330bf48bc4ed788af5d295764a8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 39,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_gguf.h": {
+      "filePath": "include/g4/g4_gguf.h",
+      "contentHash": "b832162da9e98b58131f92d3a4a3db6bd751e6f8d3c6eae5f7f4c631e16cf145",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 120,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_gpu.h": {
+      "filePath": "include/g4/g4_gpu.h",
+      "contentHash": "03cc11bd3baf5032f29ee6e5b100f78f362a0c16e289a3c0ad2d08d0894c3791",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_ops.h": {
+      "filePath": "include/g4/g4_ops.h",
+      "contentHash": "a8b28629f7e66af9b55bb432efa1f0bc99de22de29ead01ce6f3d58e1f8a9c41",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 54,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_runtime.h": {
+      "filePath": "include/g4/g4_runtime.h",
+      "contentHash": "4837bdfb55167db1ef39a08e03bb34bbb38a785a879a2ff8eb5f48a0d8dffe7b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 88,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_store.h": {
+      "filePath": "include/g4/g4_store.h",
+      "contentHash": "9f03e27406ef16de56fcab12b68b79da04d7c9b6a75b4f64c3b2d2f8a77ab611",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 33,
+      "hasStructuralAnalysis": true
+    },
+    "include/g4/g4_tokenizer.h": {
+      "filePath": "include/g4/g4_tokenizer.h",
+      "contentHash": "ffb698a9865daf0562cf621867fee23d1587ae95908fe7d854724d5e463c9ce0",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 69,
+      "hasStructuralAnalysis": true
+    },
+    "Makefile": {
+      "filePath": "Makefile",
+      "contentHash": "f84c50d5f6d3b2f1e8d618edad64cd44b3e0ee3f1db6bce46c6fc4d2e2291746",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 179,
+      "hasStructuralAnalysis": true
+    },
+    "NOTICE": {
+      "filePath": "NOTICE",
+      "contentHash": "9723e7bdb6eef6b021f2df686762bc02aa650bcb4c996ea2b342cdc5304d7848",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 50,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "a9fee0ff2e0ca080f54703c67f15cc2f8daea5086e3272da7d16f3977517bc28",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 156,
+      "hasStructuralAnalysis": true
+    },
+    "SECURITY.md": {
+      "filePath": "SECURITY.md",
+      "contentHash": "10135abebbce8267ee943ac0f104d3883dd12f3deab831761132e015907a3cb8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 35,
+      "hasStructuralAnalysis": true
+    },
+    "src/cli/g4_api.c": {
+      "filePath": "src/cli/g4_api.c",
+      "contentHash": "86142a8b85bff9c3f0e00a011d2a7775677372e7e29a5d6bc969e7a483874ad2",
+      "functions": [
+        {
+          "name": "on_signal",
+          "params": [
+            "signal_number"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "usage",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "unsigned_value",
+          "params": [
+            "text",
+            "value",
+            "allow_zero"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "parse_options",
+          "params": [
+            "argc",
+            "argv",
+            "options"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 31
+        },
+        {
+          "name": "constant_equal",
+          "params": [
+            "left",
+            "right"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "send_all",
+          "params": [
+            "fd",
+            "data",
+            "length"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "respond",
+          "params": [
+            "fd",
+            "status",
+            "reason",
+            "body"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "error_response",
+          "params": [
+            "fd",
+            "status",
+            "reason",
+            "message"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "header_value",
+          "params": [
+            "headers",
+            "wanted",
+            "value_out",
+            "value_size"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "authorized",
+          "params": [
+            "request",
+            "key"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "handle_completion",
+          "params": [
+            "fd",
+            "body",
+            "chat",
+            "options"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 83
+        },
+        {
+          "name": "handle_client",
+          "params": [
+            "fd",
+            "chat",
+            "options",
+            "key"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 27
+        },
+        {
+          "name": "main",
+          "params": [
+            "argc",
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 39
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_chat.h",
+          "specifiers": [
+            "g4_chat.h"
+          ]
+        },
+        {
+          "source": "json.h",
+          "specifiers": [
+            "json.h"
+          ]
+        },
+        {
+          "source": "arpa/inet.h",
+          "specifiers": [
+            "arpa/inet.h"
+          ]
+        },
+        {
+          "source": "ctype.h",
+          "specifiers": [
+            "ctype.h"
+          ]
+        },
+        {
+          "source": "errno.h",
+          "specifiers": [
+            "errno.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "netinet/in.h",
+          "specifiers": [
+            "netinet/in.h"
+          ]
+        },
+        {
+          "source": "signal.h",
+          "specifiers": [
+            "signal.h"
+          ]
+        },
+        {
+          "source": "stdarg.h",
+          "specifiers": [
+            "stdarg.h"
+          ]
+        },
+        {
+          "source": "stdint.h",
+          "specifiers": [
+            "stdint.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "strings.h",
+          "specifiers": [
+            "strings.h"
+          ]
+        },
+        {
+          "source": "sys/socket.h",
+          "specifiers": [
+            "sys/socket.h"
+          ]
+        },
+        {
+          "source": "sys/stat.h",
+          "specifiers": [
+            "sys/stat.h"
+          ]
+        },
+        {
+          "source": "sys/time.h",
+          "specifiers": [
+            "sys/time.h"
+          ]
+        },
+        {
+          "source": "time.h",
+          "specifiers": [
+            "time.h"
+          ]
+        },
+        {
+          "source": "unistd.h",
+          "specifiers": [
+            "unistd.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 396,
+      "hasStructuralAnalysis": true
+    },
+    "src/cli/g4_inspect.c": {
+      "filePath": "src/cli/g4_inspect.c",
+      "contentHash": "82509dfd9dbcfa521f30d462c26d5ac7c67941fef849aa414acf0629902b3f58",
+      "functions": [
+        {
+          "name": "print_string",
+          "params": [
+            "s"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "main",
+          "params": [
+            "argc",
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 87
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_gguf.h",
+          "specifiers": [
+            "g4_gguf.h"
+          ]
+        },
+        {
+          "source": "g4_config.h",
+          "specifiers": [
+            "g4_config.h"
+          ]
+        },
+        {
+          "source": "g4_bind.h",
+          "specifiers": [
+            "g4_bind.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 140,
+      "hasStructuralAnalysis": true
+    },
+    "src/cli/g4_run_tokens.c": {
+      "filePath": "src/cli/g4_run_tokens.c",
+      "contentHash": "be61e77ea0817f92496a25d3bde6577d95521d5b82cb6820a806cbb4535b5f23",
+      "functions": [
+        {
+          "name": "now",
+          "params": [],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "usage",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "parse_unsigned",
+          "params": [
+            "text",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "parse_nonnegative",
+          "params": [
+            "text",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "parse_options",
+          "params": [
+            "argc",
+            "argv",
+            "o"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 34
+        },
+        {
+          "name": "parse_tokens",
+          "params": [
+            "text",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "argmax",
+          "params": [
+            "x",
+            "n"
+          ],
+          "returnType": "uint32_t",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "print_ids",
+          "params": [
+            "label",
+            "ids",
+            "count"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "run_interactive",
+          "params": [
+            "rt",
+            "options",
+            "tokenizer",
+            "logits"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 109
+        },
+        {
+          "name": "main",
+          "params": [
+            "argc",
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 183
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_runtime.h",
+          "specifiers": [
+            "g4_runtime.h"
+          ]
+        },
+        {
+          "source": "g4_tokenizer.h",
+          "specifiers": [
+            "g4_tokenizer.h"
+          ]
+        },
+        {
+          "source": "errno.h",
+          "specifiers": [
+            "errno.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "time.h",
+          "specifiers": [
+            "time.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 435,
+      "hasStructuralAnalysis": true
+    },
+    "src/cli/g4_tokenize.c": {
+      "filePath": "src/cli/g4_tokenize.c",
+      "contentHash": "990da2c69248886ca741bfbd11675faffb5b48086ed035c61f2cecc87a23ae46",
+      "functions": [
+        {
+          "name": "usage",
+          "params": [],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "main",
+          "params": [
+            "argc",
+            "argv"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 53
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_tokenizer.h",
+          "specifiers": [
+            "g4_tokenizer.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 67,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_backend.c": {
+      "filePath": "src/gemma4/g4_backend.c",
+      "contentHash": "138a560b6fdb6f3b697fbcd530acbec1ce51a65f62c1525650c12fa16c0b715b",
+      "functions": [
+        {
+          "name": "g4_device_parse",
+          "params": [
+            "text",
+            "device"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "g4_backend_resolve",
+          "params": [
+            "requested",
+            "backend",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 21
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_backend.h",
+          "specifiers": [
+            "g4_backend.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_device_parse",
+        "g4_backend_resolve"
+      ],
+      "totalLines": 49,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_bind.c": {
+      "filePath": "src/gemma4/g4_bind.c",
+      "contentHash": "e94f67cf62deb4af85e2aa666c4cfd93341a4026238c0d24aa1f473c353b533b",
+      "functions": [
+        {
+          "name": "fail",
+          "params": [
+            "err",
+            "n",
+            "message"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "g4_bind_26b",
+          "params": [
+            "g",
+            "m",
+            "err",
+            "err_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 69
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_bind.h",
+          "specifiers": [
+            "g4_bind.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_bind_26b"
+      ],
+      "totalLines": 118,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_chat.c": {
+      "filePath": "src/gemma4/g4_chat.c",
+      "contentHash": "ab9fa2e2e4de3e865aa6850b934052789480328fd2b8a8dc764254b2ddd7cb7d",
+      "functions": [
+        {
+          "name": "set_error",
+          "params": [
+            "error",
+            "size",
+            "message"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "argmax",
+          "params": [
+            "values",
+            "count"
+          ],
+          "returnType": "uint32_t",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "append_bytes",
+          "params": [
+            "text",
+            "length",
+            "capacity",
+            "piece",
+            "piece_length"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "g4_chat_open",
+          "params": [
+            "chat",
+            "model_path",
+            "context",
+            "expert_cache_mb",
+            "device"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 28
+        },
+        {
+          "name": "g4_chat_close",
+          "params": [
+            "chat"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "g4_chat_result_free",
+          "params": [
+            "result"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "g4_chat_complete",
+          "params": [
+            "chat",
+            "messages",
+            "count",
+            "max_tokens",
+            "result",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 71
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_chat.h",
+          "specifiers": [
+            "g4_chat.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_chat_open",
+        "g4_chat_close",
+        "g4_chat_result_free",
+        "g4_chat_complete"
+      ],
+      "totalLines": 159,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_config.c": {
+      "filePath": "src/gemma4/g4_config.c",
+      "contentHash": "b5d58e80139415eea2e1580252e30098dfcc647cc000739d8bfab0aa84883ed0",
+      "functions": [
+        {
+          "name": "fail",
+          "params": [
+            "err",
+            "n",
+            "message"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "need_u32",
+          "params": [
+            "g",
+            "key",
+            "out",
+            "err",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "need_f32",
+          "params": [
+            "g",
+            "key",
+            "out",
+            "err",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "closef_",
+          "params": [
+            "a",
+            "b"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "g4_config_validate_26b",
+          "params": [
+            "c",
+            "err",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "g4_config_load_26b",
+          "params": [
+            "g",
+            "c",
+            "err",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 69
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_config.h",
+          "specifiers": [
+            "g4_config.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_config_validate_26b",
+        "g4_config_load_26b"
+      ],
+      "totalLines": 146,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_gguf.c": {
+      "filePath": "src/gemma4/g4_gguf.c",
+      "contentHash": "4e5a0927bd579d95f58f47b2b9f660649f8810e20eda04c327a730b7756d8a93",
+      "functions": [
+        {
+          "name": "read_at",
+          "params": [
+            "c",
+            "dst",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "skip",
+          "params": [
+            "c",
+            "n"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "u8",
+          "params": [
+            "c",
+            "v"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "u16",
+          "params": [
+            "c",
+            "v"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "u32",
+          "params": [
+            "c",
+            "v"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "u64",
+          "params": [
+            "c",
+            "v"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "string_",
+          "params": [
+            "c",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "scalar_size",
+          "params": [
+            "type"
+          ],
+          "returnType": "size_t",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "skip_values",
+          "params": [
+            "c",
+            "type",
+            "count"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "read_scalar",
+          "params": [
+            "c",
+            "kv"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 41
+        },
+        {
+          "name": "g4_ggml_block_size",
+          "params": [
+            "type"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "g4_ggml_type_size",
+          "params": [
+            "type"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "tensor_size",
+          "params": [
+            "t"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "g4_gguf_get_u32",
+          "params": [
+            "g",
+            "key",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_gguf_get_f32",
+          "params": [
+            "g",
+            "key",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_gguf_get_bool",
+          "params": [
+            "g",
+            "key",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_gguf_get_string",
+          "params": [
+            "g",
+            "key",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "array_read",
+          "params": [
+            "g",
+            "key",
+            "elem_type",
+            "index",
+            "buf",
+            "nbytes"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "g4_gguf_get_array_i32",
+          "params": [
+            "g",
+            "key",
+            "index",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "g4_gguf_get_array_f32",
+          "params": [
+            "g",
+            "key",
+            "index",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "g4_gguf_get_array_bool",
+          "params": [
+            "g",
+            "key",
+            "index",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "g4_gguf_load_i32_array",
+          "params": [
+            "g",
+            "key",
+            "out",
+            "count"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "g4_gguf_free_string_array",
+          "params": [
+            "items",
+            "count"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "g4_gguf_load_string_array",
+          "params": [
+            "g",
+            "key",
+            "out",
+            "count"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "g4_gguf_open",
+          "params": [
+            "g",
+            "path"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 70
+        },
+        {
+          "name": "g4_gguf_close",
+          "params": [
+            "g"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "g4_gguf_read",
+          "params": [
+            "g",
+            "t",
+            "rel_off",
+            "buf",
+            "nbytes"
+          ],
+          "returnType": "int64_t",
+          "exported": true,
+          "lineCount": 15
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_gguf.h",
+          "specifiers": [
+            "g4_gguf.h"
+          ]
+        },
+        {
+          "source": "errno.h",
+          "specifiers": [
+            "errno.h"
+          ]
+        },
+        {
+          "source": "fcntl.h",
+          "specifiers": [
+            "fcntl.h"
+          ]
+        },
+        {
+          "source": "limits.h",
+          "specifiers": [
+            "limits.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "sys/stat.h",
+          "specifiers": [
+            "sys/stat.h"
+          ]
+        },
+        {
+          "source": "unistd.h",
+          "specifiers": [
+            "unistd.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_ggml_block_size",
+        "g4_ggml_type_size",
+        "g4_gguf_get_u32",
+        "g4_gguf_get_f32",
+        "g4_gguf_get_bool",
+        "g4_gguf_get_string",
+        "g4_gguf_get_array_i32",
+        "g4_gguf_get_array_f32",
+        "g4_gguf_get_array_bool",
+        "g4_gguf_load_i32_array",
+        "g4_gguf_free_string_array",
+        "g4_gguf_load_string_array",
+        "g4_gguf_open",
+        "g4_gguf_close",
+        "g4_gguf_read"
+      ],
+      "totalLines": 461,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_gpu_opencl.c": {
+      "filePath": "src/gemma4/g4_gpu_opencl.c",
+      "contentHash": "082d84bdfd258b893b271e7301f6d230bba36cf1c21858278cf1947cd30425ee",
+      "functions": [
+        {
+          "name": "set_error",
+          "params": [
+            "error",
+            "size",
+            "message",
+            "code"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "make_buffer",
+          "params": [
+            "gpu",
+            "flags",
+            "bytes",
+            "status"
+          ],
+          "returnType": "cl_mem",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "g4_gpu_create",
+          "params": [
+            "result",
+            "dim",
+            "expert_ff",
+            "top_k",
+            "gate_bytes",
+            "down_bytes",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 104
+        },
+        {
+          "name": "set_arg",
+          "params": [
+            "gpu",
+            "kernel",
+            "index",
+            "size",
+            "value"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "launch_1d",
+          "params": [
+            "gpu",
+            "kernel",
+            "count"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "launch_q4",
+          "params": [
+            "gpu",
+            "rows"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_gpu_run_experts",
+          "params": [
+            "gpu",
+            "output",
+            "input",
+            "packed_gate",
+            "packed_down",
+            "mix",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 64
+        },
+        {
+          "name": "g4_gpu_cache_configure",
+          "params": [
+            "gpu",
+            "layers",
+            "budget_bytes",
+            "slots_per_layer",
+            "allocated_bytes",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 41
+        },
+        {
+          "name": "g4_gpu_cache_store",
+          "params": [
+            "gpu",
+            "layer",
+            "slot",
+            "gate",
+            "down",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "run_cached",
+          "params": [
+            "gpu",
+            "layer",
+            "slots",
+            "output",
+            "input",
+            "mix"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 47
+        },
+        {
+          "name": "g4_gpu_run_cached_experts",
+          "params": [
+            "gpu",
+            "layer",
+            "slots",
+            "output",
+            "input",
+            "mix",
+            "error",
+            "error_size"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "g4_gpu_destroy",
+          "params": [
+            "gpu"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "G4Gpu",
+          "methods": [],
+          "properties": [
+            "library",
+            "cl",
+            "device",
+            "context",
+            "queue",
+            "program",
+            "q4",
+            "gelu_mul",
+            "clear",
+            "mix",
+            "gate_weights",
+            "input",
+            "cache",
+            "cache_layers",
+            "dim",
+            "gate_bytes",
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "imports": [
+        {
+          "source": "g4_gpu.h",
+          "specifiers": [
+            "g4_gpu.h"
+          ]
+        },
+        {
+          "source": "dlfcn.h",
+          "specifiers": [
+            "dlfcn.h"
+          ]
+        },
+        {
+          "source": "stdint.h",
+          "specifiers": [
+            "stdint.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "G4Gpu",
+        "g4_gpu_create",
+        "g4_gpu_run_experts",
+        "g4_gpu_cache_configure",
+        "g4_gpu_cache_store",
+        "g4_gpu_run_cached_experts",
+        "g4_gpu_destroy"
+      ],
+      "totalLines": 532,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_ops.c": {
+      "filePath": "src/gemma4/g4_ops.c",
+      "contentHash": "93cebe751f70ae03b126be807a795f2a054a3ba3672ecac872a85afb97a57ef4",
+      "functions": [
+        {
+          "name": "g4_fp16_to_f32",
+          "params": [
+            "h"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "g4_matvec_q4_0",
+          "params": [
+            "y",
+            "x",
+            "weights",
+            "in",
+            "out"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 67
+        },
+        {
+          "name": "dot_q6_block",
+          "params": [
+            "w",
+            "x"
+          ],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 55
+        },
+        {
+          "name": "dequant_q6_block",
+          "params": [
+            "y",
+            "w"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "g4_matvec_q6_k",
+          "params": [
+            "y",
+            "x",
+            "weights",
+            "in",
+            "out"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "g4_dequant_row_q6_k",
+          "params": [
+            "y",
+            "weights",
+            "n"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_matvec_f32",
+          "params": [
+            "y",
+            "x",
+            "weights",
+            "in",
+            "out"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "g4_rmsnorm",
+          "params": [
+            "y",
+            "x",
+            "scale",
+            "n",
+            "eps"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "g4_gelu",
+          "params": [
+            "x"
+          ],
+          "returnType": "float",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "g4_softcap",
+          "params": [
+            "x",
+            "n",
+            "cap"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "g4_topk_softmax",
+          "params": [
+            "indices",
+            "weights",
+            "logits",
+            "n",
+            "k"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "g4_rope",
+          "params": [
+            "x",
+            "head_dim",
+            "rotated_dim",
+            "position",
+            "base_frequency"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 19
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_ops.h",
+          "specifiers": [
+            "g4_ops.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "stddef.h",
+          "specifiers": [
+            "stddef.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_fp16_to_f32",
+        "g4_matvec_q4_0",
+        "g4_matvec_q6_k",
+        "g4_dequant_row_q6_k",
+        "g4_matvec_f32",
+        "g4_rmsnorm",
+        "g4_gelu",
+        "g4_softcap",
+        "g4_topk_softmax",
+        "g4_rope"
+      ],
+      "totalLines": 342,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_runtime.c": {
+      "filePath": "src/gemma4/g4_runtime.c",
+      "contentHash": "453bdf5f96d7cff7ce182abf2ce720f49e3aec69f56aa515335a3af73b3a70d4",
+      "functions": [
+        {
+          "name": "monotonic_seconds",
+          "params": [],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "profile_mark",
+          "params": [
+            "r"
+          ],
+          "returnType": "double",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "profile_add",
+          "params": [
+            "r",
+            "start",
+            "total"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "alloc_scratch",
+          "params": [
+            "r"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 28
+        },
+        {
+          "name": "alloc_cache",
+          "params": [
+            "r"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "g4_runtime_open_device",
+          "params": [
+            "r",
+            "path",
+            "global_context",
+            "device"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 47
+        },
+        {
+          "name": "g4_runtime_open",
+          "params": [
+            "r",
+            "path",
+            "global_context"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "g4_runtime_close",
+          "params": [
+            "r"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "g4_runtime_enable_profile",
+          "params": [
+            "r",
+            "enabled"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "g4_runtime_reset",
+          "params": [
+            "r"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_runtime_context_used",
+          "params": [
+            "r"
+          ],
+          "returnType": "uint32_t",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "g4_runtime_trim_context",
+          "params": [
+            "r",
+            "keep_tokens"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "g4_runtime_set_expert_cache_mb",
+          "params": [
+            "r",
+            "megabytes"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 65
+        },
+        {
+          "name": "expert_cache_find",
+          "params": [
+            "cache",
+            "layer",
+            "expert"
+          ],
+          "returnType": "size_t",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "expert_cache_victim",
+          "params": [
+            "cache",
+            "layer"
+          ],
+          "returnType": "size_t",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "read_experts",
+          "params": [
+            "r",
+            "layer_index",
+            "layer",
+            "selected",
+            "k"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 84
+        },
+        {
+          "name": "normalize_heads",
+          "params": [
+            "x",
+            "n_head",
+            "head_dim",
+            "scale",
+            "eps"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "attention",
+          "params": [
+            "r",
+            "layer_index",
+            "position",
+            "q_width",
+            "kv_width"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 50
+        },
+        {
+          "name": "layer_step",
+          "params": [
+            "r",
+            "i"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 108
+        },
+        {
+          "name": "runtime_forward",
+          "params": [
+            "r",
+            "token",
+            "logits"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "g4_runtime_step",
+          "params": [
+            "r",
+            "token",
+            "logits"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "g4_runtime_consume",
+          "params": [
+            "r",
+            "token"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_runtime.h",
+          "specifiers": [
+            "g4_runtime.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "time.h",
+          "specifiers": [
+            "time.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_runtime_open_device",
+        "g4_runtime_open",
+        "g4_runtime_close",
+        "g4_runtime_enable_profile",
+        "g4_runtime_reset",
+        "g4_runtime_context_used",
+        "g4_runtime_trim_context",
+        "g4_runtime_set_expert_cache_mb",
+        "g4_runtime_step",
+        "g4_runtime_consume"
+      ],
+      "totalLines": 574,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_store.c": {
+      "filePath": "src/gemma4/g4_store.c",
+      "contentHash": "960734dc87d5caa2bbce1906b885648357bb897fc71a56c872c02b8fc9cbf04a",
+      "functions": [
+        {
+          "name": "g4_store_init",
+          "params": [
+            "s",
+            "g"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "g4_store_free",
+          "params": [
+            "s"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "tensor_index",
+          "params": [
+            "s",
+            "t",
+            "index"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_store_load",
+          "params": [
+            "s",
+            "t"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "g4_store_load_resident",
+          "params": [
+            "s",
+            "m",
+            "include_embedding"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "g4_expert_gate_up_bytes",
+          "params": [
+            "l",
+            "n_expert"
+          ],
+          "returnType": "uint64_t",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "g4_expert_down_bytes",
+          "params": [
+            "l",
+            "n_expert"
+          ],
+          "returnType": "uint64_t",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "g4_read_expert_batch",
+          "params": [
+            "g",
+            "l",
+            "n_expert",
+            "experts",
+            "k",
+            "gate_buffer",
+            "down_buffer"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 25
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_store.h",
+          "specifiers": [
+            "g4_store.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_store_init",
+        "g4_store_free",
+        "g4_store_load",
+        "g4_store_load_resident",
+        "g4_expert_gate_up_bytes",
+        "g4_expert_down_bytes",
+        "g4_read_expert_batch"
+      ],
+      "totalLines": 113,
+      "hasStructuralAnalysis": true
+    },
+    "src/gemma4/g4_tokenizer.c": {
+      "filePath": "src/gemma4/g4_tokenizer.c",
+      "contentHash": "19aa16f3d680fb80d4e6470cc15296d6b69f81b4206cd925cab35ed505ded7f8",
+      "functions": [
+        {
+          "name": "hash_bytes",
+          "params": [
+            "h",
+            "s",
+            "n"
+          ],
+          "returnType": "uint64_t",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "hash_text",
+          "params": [
+            "s"
+          ],
+          "returnType": "uint64_t",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "hash_pair",
+          "params": [
+            "left",
+            "nl",
+            "right",
+            "nr"
+          ],
+          "returnType": "uint64_t",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "table_capacity",
+          "params": [
+            "count"
+          ],
+          "returnType": "size_t",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "build_vocab_table",
+          "params": [
+            "t"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "g4_tokenizer_token_id",
+          "params": [
+            "t",
+            "text",
+            "id"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "build_merge_table",
+          "params": [
+            "t"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "merge_rank",
+          "params": [
+            "t",
+            "left",
+            "nl",
+            "right",
+            "nr",
+            "rank"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "g4_tokenizer_init",
+          "params": [
+            "t",
+            "g"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 25
+        },
+        {
+          "name": "g4_tokenizer_free",
+          "params": [
+            "t"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "g4_token_list_free",
+          "params": [
+            "list"
+          ],
+          "returnType": "void",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "g4_token_list_append",
+          "params": [
+            "list",
+            "id"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "bigram_less",
+          "params": [
+            "a",
+            "b"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "heap_push",
+          "params": [
+            "h",
+            "value"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "heap_pop",
+          "params": [
+            "h"
+          ],
+          "returnType": "Bigram",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "add_bigram",
+          "params": [
+            "t",
+            "text",
+            "symbols",
+            "left",
+            "right",
+            "heap"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "utf8_len",
+          "params": [
+            "s",
+            "remaining"
+          ],
+          "returnType": "size_t",
+          "exported": false,
+          "lineCount": 10
+        },
+        {
+          "name": "append_fallback_bytes",
+          "params": [
+            "t",
+            "s",
+            "n",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "encode_segment",
+          "params": [
+            "t",
+            "text",
+            "n",
+            "newline_run",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 62
+        },
+        {
+          "name": "g4_tokenizer_encode_text",
+          "params": [
+            "t",
+            "text",
+            "add_bos",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "append_named",
+          "params": [
+            "t",
+            "name",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "encode_trimmed",
+          "params": [
+            "t",
+            "text",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "g4_tokenizer_encode_chat",
+          "params": [
+            "t",
+            "prompt",
+            "system",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "append_turn",
+          "params": [
+            "t",
+            "role",
+            "content",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 14
+        },
+        {
+          "name": "append_model_prefix",
+          "params": [
+            "t",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "g4_tokenizer_encode_messages",
+          "params": [
+            "t",
+            "messages",
+            "count",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "g4_tokenizer_encode_chat_turn",
+          "params": [
+            "t",
+            "prompt",
+            "out"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "hex_value",
+          "params": [
+            "c"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "g4_tokenizer_decode_piece",
+          "params": [
+            "t",
+            "id",
+            "render_special",
+            "text",
+            "length"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 39
+        },
+        {
+          "name": "g4_tokenizer_is_eog",
+          "params": [
+            "t",
+            "id"
+          ],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 7
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_tokenizer.h",
+          "specifiers": [
+            "g4_tokenizer.h"
+          ]
+        },
+        {
+          "source": "ctype.h",
+          "specifiers": [
+            "ctype.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "g4_tokenizer_token_id",
+        "g4_tokenizer_init",
+        "g4_tokenizer_free",
+        "g4_token_list_free",
+        "g4_token_list_append",
+        "g4_tokenizer_encode_text",
+        "g4_tokenizer_encode_chat",
+        "g4_tokenizer_encode_messages",
+        "g4_tokenizer_encode_chat_turn",
+        "g4_tokenizer_decode_piece",
+        "g4_tokenizer_is_eog"
+      ],
+      "totalLines": 518,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_backend.c": {
+      "filePath": "tests/unit/test_g4_backend.c",
+      "contentHash": "33f087488196260ae8fa3a8da3855781856f773ffbe9b96539782ee29aa5f5e7",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 27
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_backend.h",
+          "specifiers": [
+            "g4_backend.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 34,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_config.c": {
+      "filePath": "tests/unit/test_g4_config.c",
+      "contentHash": "7e676892d2cc950cd2f2e5ef3696f7674c10f081edb1f45d09f57051a7d0567a",
+      "functions": [
+        {
+          "name": "valid_config",
+          "params": [],
+          "returnType": "G4Config",
+          "exported": false,
+          "lineCount": 19
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 28
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_config.h",
+          "specifiers": [
+            "g4_config.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 55,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_context.c": {
+      "filePath": "tests/unit/test_g4_context.c",
+      "contentHash": "3e5f60d826fed42908152d0d57e579c2a969ed092185e571e69fab1210d4b01a",
+      "functions": [
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 39
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_runtime.h",
+          "specifiers": [
+            "g4_runtime.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 47,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_gguf.c": {
+      "filePath": "tests/unit/test_g4_gguf.c",
+      "contentHash": "8e0f3d20f87c1974bbe884c5ea0d4c05357788cacf9dc6c2b9bc2c7ccfd3a513",
+      "functions": [
+        {
+          "name": "p8",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "p16",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "p32",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "p64",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pstr",
+          "params": [
+            "f",
+            "s"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pad",
+          "params": [
+            "f",
+            "alignment"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "make_fixture",
+          "params": [
+            "path"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 43
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 58
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_gguf.h",
+          "specifiers": [
+            "g4_gguf.h"
+          ]
+        },
+        {
+          "source": "g4_store.h",
+          "specifiers": [
+            "g4_store.h"
+          ]
+        },
+        {
+          "source": "fcntl.h",
+          "specifiers": [
+            "fcntl.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "unistd.h",
+          "specifiers": [
+            "unistd.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 138,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_ops.c": {
+      "filePath": "tests/unit/test_g4_ops.c",
+      "contentHash": "c1312c4cec0c99697fecca1d0bb6ce81e7a8775daa5ccafc12d2f54376b799b3",
+      "functions": [
+        {
+          "name": "close_",
+          "params": [
+            "a",
+            "b",
+            "tol"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 141
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_ops.h",
+          "specifiers": [
+            "g4_ops.h"
+          ]
+        },
+        {
+          "source": "math.h",
+          "specifiers": [
+            "math.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 151,
+      "hasStructuralAnalysis": true
+    },
+    "tests/unit/test_g4_tokenizer.c": {
+      "filePath": "tests/unit/test_g4_tokenizer.c",
+      "contentHash": "7656cd926d39c16dd54e3587c91962eea040389ebdbea16a42d9a573e99be152",
+      "functions": [
+        {
+          "name": "p8",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "p32",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "p64",
+          "params": [
+            "f",
+            "v"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "pstr",
+          "params": [
+            "f",
+            "s"
+          ],
+          "returnType": "void",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "make_fixture",
+          "params": [
+            "path"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 35
+        },
+        {
+          "name": "expect_ids",
+          "params": [
+            "t",
+            "text",
+            "bos",
+            "expected",
+            "count"
+          ],
+          "returnType": "int",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "main",
+          "params": [],
+          "returnType": "int",
+          "exported": true,
+          "lineCount": 50
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "g4_tokenizer.h",
+          "specifiers": [
+            "g4_tokenizer.h"
+          ]
+        },
+        {
+          "source": "stdio.h",
+          "specifiers": [
+            "stdio.h"
+          ]
+        },
+        {
+          "source": "stdlib.h",
+          "specifiers": [
+            "stdlib.h"
+          ]
+        },
+        {
+          "source": "string.h",
+          "specifiers": [
+            "string.h"
+          ]
+        },
+        {
+          "source": "unistd.h",
+          "specifiers": [
+            "unistd.h"
+          ]
+        }
+      ],
+      "exports": [
+        "main"
+      ],
+      "totalLines": 122,
+      "hasStructuralAnalysis": true
+    },
+    "third_party/json.h": {
+      "filePath": "third_party/json.h",
+      "contentHash": "0ad5e80475aff79ea2b94107024e7ec5a0fbb815ed6cd2e2dab33f74c75e1fa3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 188,
+      "hasStructuralAnalysis": true
+    }
+  }
+}
