@@ -56,7 +56,8 @@ card identify Apache-2.0 as the model license. Users must still inspect and comp
 the license and notices shipped with the exact checkpoint they download or redistribute:
 
 - [Official Gemma 4 Apache-2.0 license](https://ai.google.dev/gemma/apache_2)
-- [Official Google Gemma 4 26B-A4B model card](https://huggingface.co/google/gemma-4-26B-A4B)
+- [Official Google Gemma 4 26B-A4B base model card](https://huggingface.co/google/gemma-4-26B-A4B)
+- [Official Google instruction-tuned QAT Q4_0 GGUF](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf)
 
 Gemma is a trademark of Google. This project is not affiliated with or endorsed by
 Google, Google DeepMind, Moonshot AI, Fareed Khan, or upstream contributors.

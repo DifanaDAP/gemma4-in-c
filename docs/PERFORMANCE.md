@@ -8,7 +8,7 @@ token count, thread count, and cache policy. Loading successfully is not a bench
 
 ```bash
 cd /path/to/gemma4-native-c
-MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+MODEL=/path/to/gemma-4-26B_q4_0-it.gguf
 make g4-bench MODEL="$MODEL"
 ```
 

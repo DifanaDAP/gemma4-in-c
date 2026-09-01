@@ -33,42 +33,29 @@ model**. Its validated execution contract is:
 Other Gemma sizes, layouts, and quantizations are rejected rather than guessed. Vision,
 audio, speculative decoding, sampling, and training are not implemented.
 
-## One-command chat
+## Install and build
 
-The local machine is already configured for this shortcut:
-
-```bash
-make chat
-```
-
-It builds `g4-run`, loads the configured GGUF, selects NVIDIA OpenCL when available
-with CPU fallback, uses context 4,096, and permits up to 1,024 generated tokens per
-answer. Interactive commands are `/status`, `/clear`, and `/exit`. A full context rolls
-forward by dropping the oldest tokens instead of terminating the conversation.
-
-To use another checkpoint without editing the Makefile:
+The validated native platform is Linux x86-64. A fresh Ubuntu or Debian machine needs a
+C compiler, GNU Make, OpenMP, `curl`, OpenSSL, and GNU `sha256sum`. `jq` and
+`/usr/bin/time` are also used by the benchmark tools:
 
 ```bash
-make chat G4_CHAT_MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+sudo apt-get update
+sudo apt-get install -y git build-essential libgomp1 curl openssl jq time
+
+git clone https://github.com/DifanaDAP/gemma4-in-c.git
+cd gemma4-in-c
+make doctor
+make -j6 all test
 ```
 
-For a persistent machine-local shortcut, put only the model path on the first line of
-`.g4-model`; that file is ignored by Git.
+`make doctor` reports missing core dependencies and the status of the optional model,
+API key, Docker, NVIDIA, and OpenCL paths. Warnings about a model or API key are expected
+before those steps are configured. Unit tests use synthetic fixtures and require no
+model weights.
 
-## Build, inspect, and test
-
-```bash
-make -j6 all
-make test
-
-MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
-./bin/g4-inspect "$MODEL"
-```
-
-The inspector must report both `Gemma 4 26B-A4B contract: PASS` and
-`tensor binding: PASS` before inference. Unit tests build synthetic fixtures and do not
-need model weights.
-
+`make install` is optional. It copies the four compiled command-line programs to
+`PREFIX` (default `/usr/local`); it does not install dependencies or download weights.
 CMake is also supported:
 
 ```bash
@@ -77,62 +64,141 @@ cmake --build build-cmake -j6
 ctest --test-dir build-cmake --output-on-failure
 ```
 
-## CPU and GPU execution
+## Download and validate the model
+
+Model download is deliberately separate from build and install. The official Google
+checkpoint used by this runtime is
+[`google/gemma-4-26B-A4B-it-qat-q4_0-gguf`](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf),
+file `gemma-4-26B_q4_0-it.gguf` (about 14.4 GB).
+
+Review the publisher's model card and license, then start the explicit resumable
+download:
+
+```bash
+make model-download MODEL_DIR="$PWD/models"
+```
+
+This is never run by `make`, `make install`, or a Docker build. The helper resumes partial
+transfers, verifies the publisher's SHA-256, and stores only the final absolute model
+path in the Git-ignored `.g4-model` file. If Hugging Face requires an authenticated
+request after accepting the publisher terms, export `HF_TOKEN` only for the download
+command; the token is not written to the repository.
+
+To use a model acquired another way:
+
+```bash
+MODEL=/absolute/path/to/gemma-4-26B_q4_0-it.gguf
+printf '%s\n' "$MODEL" > .g4-model
+```
+
+Validate before inference:
+
+```bash
+MODEL=$(sed -n '1p' .g4-model)
+./bin/g4-inspect "$MODEL"
+```
+
+Do not continue unless the inspector reports both `Gemma 4 26B-A4B contract: PASS` and
+`tensor binding: PASS`. Other sizes, layouts, and quantizations are rejected rather than
+guessed. The runtime implements only the model's text path; the separate multimodal
+projection file is not used.
+
+## Start the local API
+
+After the model is configured, the shortest localhost API setup is:
+
+```bash
+make api-key
+make api
+```
+
+The defaults read the model from `.g4-model`, store a mode-0600 key at
+`~/.config/g4/api.key`, and listen only on `127.0.0.1:8080`. For custom paths or tuning,
+copy `.env.example` to `.env`, set absolute host paths, and then run the same commands.
+Never put the API key value in `.env`.
+
+Third-party client settings:
+
+```text
+Provider : OpenAI-compatible / Custom OpenAI
+Base URL : http://127.0.0.1:8080/v1
+Model    : gemma-4-26b-a4b
+API Key  : contents of G4_API_KEY_FILE
+```
+
+Verify health, authentication, model discovery, and chat:
+
+```bash
+curl http://127.0.0.1:8080/health
+
+API_KEY=$(sed -n '1p' ~/.config/g4/api.key)
+curl http://127.0.0.1:8080/v1/models \
+  -H "Authorization: Bearer $API_KEY"
+
+curl http://127.0.0.1:8080/v1/chat/completions \
+  -H "Authorization: Bearer $API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "gemma-4-26b-a4b",
+    "messages": [{"role": "user", "content": "Jelaskan API secara singkat."}],
+    "temperature": 0,
+    "max_tokens": 128,
+    "stream": false
+  }'
+```
+
+The API is serial, greedy-only, and non-streaming. Set `G4_PROFILE=1` for per-request
+phase timing and use `G4_EXPERT_CACHE_MB=auto|N` to compare cache budgets. Read
+[API.md](docs/API.md) for the full request and security contract before exposing it to
+another application.
+
+## Interactive chat
+
+```bash
+make chat
+```
+
+It builds `g4-run`, loads the configured GGUF, selects NVIDIA OpenCL when available with
+CPU fallback, uses context 4,096, and permits up to 1,024 generated tokens per answer.
+Interactive commands are `/status`, `/clear`, and `/exit`. To use another checkpoint
+without changing `.g4-model`:
+
+```bash
+make chat G4_CHAT_MODEL=/absolute/path/to/gemma-4-26B_q4_0-it.gguf
+```
+
+## CPU, GPU, and Docker execution
 
 `--device auto` attempts the OpenCL backend, then falls back to CPU. On NVIDIA,
-`gpu-opencl` means actual GPU compute through the OpenCL runtime installed with the
-driver; a CUDA toolkit is not required. The backend is hybrid:
+`gpu-opencl` in the runtime log means actual GPU compute; a visible device alone is not
+proof that the GPU backend was selected. The backend is hybrid:
 
 - routed Q4_0 expert matmuls and the expert cache run on the GPU;
 - attention, routing, dense operations, and the Q6_K vocabulary projection remain on
   the CPU;
 - missing or failed GPU initialization falls back safely when `auto` is selected.
 
-```bash
-OMP_NUM_THREADS=4 ./bin/g4-run "$MODEL" \
-  --interactive --device auto --ctx 4096 --max-tokens 1024 --quiet
-
-OMP_NUM_THREADS=4 ./bin/g4-run "$MODEL" \
-  --interactive --device cpu --expert-cache-mb 128
-```
-
-The local GTX 1060 6 GB validation measured 1.237 seconds/step after cache warm-up,
-versus 1.688 seconds/step on CPU in the same eight-step diagnostic. This is machine-local
-evidence, not a general throughput promise. See [performance](docs/PERFORMANCE.md).
-
-## Local API
-
-`g4-api` provides a minimal authenticated, localhost-only, OpenAI-compatible
-chat-completions endpoint:
+Optional Docker deployment requires `.env` because Compose bind-mounts the absolute
+host model and key paths read-only:
 
 ```bash
 cp .env.example .env
-# Edit the absolute model and key-file paths once.
-make api-key
-make api
-```
-
-Set `G4_PROFILE=1` for per-request phase timing and use
-`G4_EXPERT_CACHE_MB=auto|N` to compare cache budgets without changing commands.
-
-It is serial, greedy-only, and non-streaming. Read [API.md](docs/API.md) before exposing
-it to another application.
-
-Optional Docker deployment uses the same `.env` and read-only model/key mounts:
-
-```bash
+# Set G4_MODEL and G4_API_KEY_FILE to existing absolute host paths.
 make docker-api       # CPU or automatic fallback
 make docker-api-gpu   # inject NVIDIA devices, then auto-select OpenCL
 ```
 
 Docker is a packaging option, not a speed optimization. Native `make api` remains the
-simplest path for local GPU development.
+simplest path for local GPU development. The local GTX 1060 6 GB validation measured
+1.237 seconds/step after cache warm-up, versus 1.688 seconds/step on CPU in the same
+eight-step diagnostic. This is machine-local evidence, not a general throughput promise.
+See [performance](docs/PERFORMANCE.md).
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [Quick start](docs/QUICKSTART.md) | Build, inspect, chat, and common tuning |
+| [Quick start](docs/QUICKSTART.md) | Install, download, inspect, start API/chat, and tune |
 | [Architecture](docs/ARCHITECTURE.md) | Gemma 4 26B-A4B contract and runtime data flow |
 | [API](docs/API.md) | Key creation, server startup, request contract |
 | [Performance](docs/PERFORMANCE.md) | Measurement protocol and local GTX 1060 evidence |

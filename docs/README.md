@@ -5,7 +5,7 @@ This directory documents the Gemma 4 26B-A4B runtime only.
 
 | Document | Purpose |
 | --- | --- |
-| [QUICKSTART.md](QUICKSTART.md) | Build, inspect, chat, and tune memory/backend |
+| [QUICKSTART.md](QUICKSTART.md) | Install, download, inspect, start API/chat, and tune |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Exact model contract and execution design |
 | [API.md](API.md) | Authenticated local API usage and limits |
 | [PERFORMANCE.md](PERFORMANCE.md) | Benchmark rules and measured GTX 1060 evidence |

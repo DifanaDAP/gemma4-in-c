@@ -51,7 +51,7 @@ or execute the 26B model.
 Set the exact checkpoint path and inspect it first:
 
 ```bash
-MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+MODEL=/path/to/gemma-4-26B_q4_0-it.gguf
 ./bin/g4-inspect "$MODEL"
 ```
 

@@ -43,7 +43,7 @@ CLIS := g4-run g4-inspect g4-tokenize g4-api
 TESTS := test_g4_backend test_g4_config test_g4_context \
          test_g4_gguf test_g4_ops test_g4_tokenizer
 
-.PHONY: all test chat api api-key docker-build docker-api docker-api-gpu \
+.PHONY: all test doctor model-download chat api api-key docker-build docker-api docker-api-gpu \
         g4-run g4-inspect g4-tokenize g4-api g4-bench g4-sweep portable debug \
         asan ubsan format install clean help
 
@@ -81,6 +81,7 @@ test: $(addprefix $(BIN)/,$(TESTS))
 	@echo "ALL GEMMA 4 TESTS PASSED"
 
 G4_CHAT_MODEL_FILE ?= .g4-model
+MODEL_DIR ?= models
 G4_MODEL ?= $(shell test -r "$(G4_CHAT_MODEL_FILE)" && sed -n '1p' "$(G4_CHAT_MODEL_FILE)")
 G4_DEVICE ?= auto
 G4_CONTEXT ?= 4096
@@ -96,6 +97,12 @@ G4_CHAT_MODEL ?= $(G4_MODEL)
 G4_CHAT_CTX ?= $(G4_CONTEXT)
 G4_CHAT_TOKENS ?= $(G4_MAX_TOKENS)
 G4_CHAT_THREADS ?= $(G4_THREADS)
+
+doctor:
+	bash scripts/g4-doctor.sh
+
+model-download:
+	bash scripts/download-model.sh "$(MODEL_DIR)" "$(G4_CHAT_MODEL_FILE)"
 
 chat: $(BIN)/g4-run
 	@test -n "$(G4_CHAT_MODEL)" || { \
@@ -175,6 +182,8 @@ clean:
 	rm -rf "$(BUILD)" "$(BIN)"
 
 help:
+	@echo "make doctor     check build, model, API, Docker, and optional GPU prerequisites"
+	@echo "make model-download [MODEL_DIR=...]  explicitly download the official Q4_0 GGUF"
 	@echo "make chat       build and start the tuned local auto-backend chat"
 	@echo "                model path: G4_CHAT_MODEL=... or first line of .g4-model"
 	@echo "make api-key    create the mode-0600 local API key if it is missing"

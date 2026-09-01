@@ -17,7 +17,7 @@ cp .env.example .env
 Example:
 
 ```dotenv
-G4_MODEL=/absolute/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+G4_MODEL=/absolute/path/to/gemma-4-26B_q4_0-it.gguf
 G4_API_KEY_FILE=/home/you/.config/g4/api.key
 G4_API_HOST=127.0.0.1
 G4_API_PORT=8080

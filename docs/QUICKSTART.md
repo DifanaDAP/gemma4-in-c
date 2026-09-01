@@ -12,15 +12,48 @@ GGUF contract. Other sizes and quantizations fail validation before weights are 
 - Fast local storage for the GGUF because uncached selected experts are read per token.
 - Optional NVIDIA GPU and working OpenCL runtime; CUDA toolkit is not required.
 
-## Build and inspect
+On Ubuntu or Debian:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git build-essential libgomp1 curl openssl jq time
+```
+
+## Build and weightless tests
 
 Always enter the repository before running a Make target:
 
 ```bash
 cd /path/to/gemma4-native-c
+make doctor
 make -j6 all test
+```
 
-MODEL=/path/to/gemma-4-26B-A4B-it-q4_0.gguf
+Warnings from `make doctor` about an unconfigured model or API key are expected at this
+stage. Missing compiler, OpenMP, Make, `curl`, or OpenSSL is an error. `make install` only
+copies built binaries; it does not install dependencies or download model weights.
+
+## Acquire and inspect the model
+
+The official supported checkpoint is Google's
+[`gemma-4-26B-A4B-it-qat-q4_0-gguf`](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf),
+file `gemma-4-26B_q4_0-it.gguf` (about 14.4 GB). Review the publisher terms first, then
+run the explicit resumable download:
+
+```bash
+make model-download MODEL_DIR="$PWD/models"
+MODEL=$(sed -n '1p' .g4-model)
+./bin/g4-inspect "$MODEL"
+```
+
+The download is never triggered by a normal build, install, API start, or Docker build.
+The helper resumes partial transfers and verifies the SHA-256 published with the file.
+If access requires authentication after accepting the publisher terms, export
+`HF_TOKEN` for the download command. For a manually acquired compatible file:
+
+```bash
+MODEL=/absolute/path/to/gemma-4-26B_q4_0-it.gguf
+printf '%s\n' "$MODEL" > .g4-model
 ./bin/g4-inspect "$MODEL"
 ```
 
@@ -30,6 +63,31 @@ Do not continue unless the inspector ends with:
 Gemma 4 26B-A4B contract: PASS
 tensor binding: PASS
 ```
+
+The separate multimodal projection file from the model repository is not needed because
+this runtime implements only the text path.
+
+## Local API
+
+The default native API reads `.g4-model`, creates its key outside the repository, and
+binds only to localhost:
+
+```bash
+make api-key
+make api
+```
+
+Client configuration:
+
+```text
+Provider : OpenAI-compatible / Custom OpenAI
+Base URL : http://127.0.0.1:8080/v1
+Model    : gemma-4-26b-a4b
+API Key  : contents of ~/.config/g4/api.key
+```
+
+Use `.env.example` when custom model/key paths or tuning values are required. See
+[API](API.md) for health checks, the complete request example, Docker, and security.
 
 ## Interactive chat
 
