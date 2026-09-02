@@ -35,9 +35,20 @@ audio, speculative decoding, sampling, and training are not implemented.
 
 ## Install and build
 
-The validated native platform is Linux x86-64. A fresh Ubuntu or Debian machine needs a
-C compiler, GNU Make, OpenMP, `curl`, OpenSSL, and GNU `sha256sum`. `jq` and
-`/usr/bin/time` are also used by the benchmark tools:
+The inference kernels currently require an x86-64 CPU with AVX2. Platform status:
+
+| Host | Installation path | Status |
+| --- | --- | --- |
+| Ubuntu/Debian x86-64 | Native | Validated |
+| Windows 10/11 x86-64 | WSL2 with Ubuntu | Supported Linux path |
+| macOS Intel x86-64 with AVX2 | Native, CPU only | Experimental; not CI-validated |
+| macOS Apple Silicon | None yet | Unsupported; ARM/NEON kernels are not implemented |
+| Windows native PowerShell/MSVC | None | Unsupported; use WSL2 |
+
+### Ubuntu or Debian
+
+A fresh machine needs a C compiler, GNU Make, OpenMP, `curl`, OpenSSL, and a SHA-256
+tool. `jq` and `/usr/bin/time` are used by the benchmark tools:
 
 ```bash
 sudo apt-get update
@@ -48,6 +59,53 @@ cd gemma4-in-c
 make doctor
 make -j6 all test
 ```
+
+### Windows 10 or 11
+
+Native Windows builds are not supported because the model reader and API use POSIX file
+and socket interfaces. Open PowerShell as Administrator, install WSL2 with Ubuntu, and
+restart when Windows requests it:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Open the Ubuntu terminal and run:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git build-essential libgomp1 curl openssl jq time
+
+git clone https://github.com/DifanaDAP/gemma4-in-c.git
+cd gemma4-in-c
+make doctor
+make -j6 all test
+```
+
+Keep the repository and 14.4 GB model under the WSL Linux filesystem, such as
+`~/gemma4-in-c`, rather than `/mnt/c`, because inference repeatedly reads expert weights.
+The API started inside WSL is normally reachable from Windows applications through
+`http://localhost:8080/v1`.
+
+### macOS Intel
+
+Only Intel Macs with AVX2 are currently eligible. Apple Silicon (`arm64`) is rejected by
+`make doctor` because the runtime still uses x86 AVX2 kernels. Install Apple's Command
+Line Tools and [Homebrew](https://brew.sh/), then:
+
+```bash
+xcode-select --install
+# Complete the Apple installer and Homebrew setup before continuing.
+brew install libomp jq
+
+git clone https://github.com/DifanaDAP/gemma4-in-c.git
+cd gemma4-in-c
+make doctor
+make -j"$(sysctl -n hw.logicalcpu)" all test
+```
+
+The native macOS path is CPU-only and experimental. The NVIDIA OpenCL backend, Linux
+benchmark harness, and Linux Docker image are not claimed to work on macOS.
 
 `make doctor` reports missing core dependencies and the status of the optional model,
 API key, Docker, NVIDIA, and OpenCL paths. Warnings about a model or API key are expected

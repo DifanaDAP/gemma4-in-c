@@ -16,13 +16,43 @@ env_value() {
   sed -n "s/^${name}=//p" .env | tail -n 1 | sed 's/^"//; s/"$//'
 }
 
-if [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]]; then
-  pass "validated platform: Linux x86-64"
-else
-  warn "current platform is not the validated Linux x86-64 target"
+OS_NAME=$(uname -s)
+ARCH_NAME=$(uname -m)
+
+case "$OS_NAME:$ARCH_NAME" in
+  Linux:x86_64)
+    if [[ -r /proc/version ]] && grep -qi microsoft /proc/version; then
+      pass "supported platform: Windows WSL2 x86-64"
+    else
+      pass "validated platform: Linux x86-64"
+    fi
+    ;;
+  Darwin:x86_64)
+    pass "experimental platform: macOS Intel x86-64"
+    ;;
+  Darwin:arm64)
+    fail "Apple Silicon is unsupported; current CPU kernels require x86 AVX2"
+    ;;
+  MINGW*:*|MSYS*:*|CYGWIN*:*)
+    fail "native Windows is unsupported; use an x86-64 WSL2 distribution"
+    ;;
+  *)
+    fail "unsupported platform: $OS_NAME $ARCH_NAME (x86-64 is required)"
+    ;;
+esac
+
+if [[ "$ARCH_NAME" == x86_64 ]]; then
+  if [[ "$OS_NAME" == Linux ]] && grep -q -m1 -w avx2 /proc/cpuinfo 2>/dev/null; then
+    pass "CPU exposes AVX2"
+  elif [[ "$OS_NAME" == Darwin ]] && \
+      sysctl -n machdep.cpu.leaf7_features 2>/dev/null | grep -q -w AVX2; then
+    pass "CPU exposes AVX2"
+  else
+    fail "AVX2 is unavailable; current numeric kernels require it"
+  fi
 fi
 
-for tool in make curl openssl sha256sum; do
+for tool in make curl openssl; do
   if command -v "$tool" >/dev/null; then
     pass "$tool is available"
   else
@@ -30,14 +60,27 @@ for tool in make curl openssl sha256sum; do
   fi
 done
 
+if command -v sha256sum >/dev/null || command -v shasum >/dev/null; then
+  pass "SHA-256 tool is available"
+else
+  fail "sha256sum or shasum is missing"
+fi
+
 CC_BIN=${CC:-cc}
 if command -v "$CC_BIN" >/dev/null; then
   TEMP_DIR=$(mktemp -d /tmp/g4-doctor.XXXXXX)
   trap 'rm -rf "$TEMP_DIR"' EXIT
   printf '#include <omp.h>\nint main(void) { return omp_get_max_threads() < 1; }\n' \
     > "$TEMP_DIR/openmp.c"
-  if "$CC_BIN" -std=c99 -fopenmp "$TEMP_DIR/openmp.c" -o "$TEMP_DIR/openmp" \
-      >/dev/null 2>&1; then
+  if [[ "$OS_NAME" == Darwin ]]; then
+    OMP_PREFIX=$(brew --prefix libomp 2>/dev/null || printf /opt/homebrew/opt/libomp)
+    OMP_TEST=("$CC_BIN" -std=c99 -Xpreprocessor -fopenmp
+      -I"$OMP_PREFIX/include" "$TEMP_DIR/openmp.c"
+      -L"$OMP_PREFIX/lib" -lomp -o "$TEMP_DIR/openmp")
+  else
+    OMP_TEST=("$CC_BIN" -std=c99 -fopenmp "$TEMP_DIR/openmp.c" -o "$TEMP_DIR/openmp")
+  fi
+  if "${OMP_TEST[@]}" >/dev/null 2>&1; then
     pass "C compiler and OpenMP are working"
   else
     fail "C compiler/OpenMP check failed for $CC_BIN"
@@ -80,7 +123,11 @@ if [[ ! -e "$KEY_FILE" ]]; then
 elif [[ ! -r "$KEY_FILE" ]]; then
   fail "configured API key is not readable"
 else
-  KEY_MODE=$(stat -c '%a' "$KEY_FILE" 2>/dev/null || printf unknown)
+  if [[ "$OS_NAME" == Darwin ]]; then
+    KEY_MODE=$(stat -f '%Lp' "$KEY_FILE" 2>/dev/null || printf unknown)
+  else
+    KEY_MODE=$(stat -c '%a' "$KEY_FILE" 2>/dev/null || printf unknown)
+  fi
   if [[ "$KEY_MODE" == 600 || "$KEY_MODE" == 400 ]]; then
     pass "API key exists with private permissions"
   else
@@ -94,14 +141,19 @@ else
   warn "Docker CLI is unavailable (optional)"
 fi
 
-if command -v nvidia-smi >/dev/null; then
+if [[ "$OS_NAME" == Linux ]] && command -v nvidia-smi >/dev/null; then
   pass "NVIDIA driver tools are available (optional)"
+elif [[ "$OS_NAME" == Darwin ]]; then
+  warn "GPU backend is not supported on macOS; CPU execution remains available"
 else
   warn "NVIDIA driver tools are unavailable; CPU fallback remains available"
 fi
 
-if command -v ldconfig >/dev/null && ldconfig -p 2>/dev/null | grep -q 'libOpenCL.so'; then
+if [[ "$OS_NAME" == Linux ]] && command -v ldconfig >/dev/null && \
+    ldconfig -p 2>/dev/null | grep -q 'libOpenCL.so'; then
   pass "OpenCL loader is available (optional GPU backend)"
+elif [[ "$OS_NAME" == Darwin ]]; then
+  warn "Linux OpenCL backend is unavailable on macOS"
 else
   warn "OpenCL loader is unavailable; CPU fallback remains available"
 fi

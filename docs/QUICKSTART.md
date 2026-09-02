@@ -6,18 +6,55 @@ GGUF contract. Other sizes and quantizations fail validation before weights are 
 
 ## Requirements
 
-- Linux x86-64 is the currently validated platform.
+- An x86-64 CPU with AVX2; the numeric kernels are not portable to ARM yet.
+- Linux x86-64 is validated. Windows uses WSL2; macOS Intel is experimental and CPU-only.
 - GCC or Clang with C99 and OpenMP.
 - About 1.6 GiB free RAM for the cache-disabled runtime, plus KV context and OS needs.
 - Fast local storage for the GGUF because uncached selected experts are read per token.
 - Optional NVIDIA GPU and working OpenCL runtime; CUDA toolkit is not required.
 
-On Ubuntu or Debian:
+Apple Silicon and native Windows/MSVC builds are not currently supported. Use an x86-64
+Windows machine with WSL2; do not interpret the macOS instructions as ARM support.
+
+### Ubuntu or Debian
 
 ```bash
 sudo apt-get update
 sudo apt-get install -y git build-essential libgomp1 curl openssl jq time
 ```
+
+### Windows through WSL2
+
+Run this once from an Administrator PowerShell and restart if requested:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Then open Ubuntu and install the same Linux packages:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git build-essential libgomp1 curl openssl jq time
+```
+
+Clone and store the model under the WSL filesystem (`~/...`), not `/mnt/c`, to avoid
+slower repeated model reads. Windows applications can normally reach an API running in
+WSL at `http://localhost:8080/v1`.
+
+### macOS Intel
+
+Install the Xcode Command Line Tools and [Homebrew](https://brew.sh/), then install
+OpenMP. This path requires an Intel Mac with AVX2 and uses CPU inference only:
+
+```bash
+xcode-select --install
+# Complete the Apple installer and Homebrew setup before continuing.
+brew install libomp jq
+```
+
+Use `make -j"$(sysctl -n hw.logicalcpu)" all test` instead of the Linux `-j6` example if
+desired. The Linux benchmark harness and NVIDIA OpenCL backend are not supported here.
 
 ## Build and weightless tests
 

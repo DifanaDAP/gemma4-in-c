@@ -19,15 +19,24 @@ command -v curl >/dev/null || {
   echo "g4 model download: curl is required" >&2
   exit 1
 }
-command -v sha256sum >/dev/null || {
-  echo "g4 model download: sha256sum is required" >&2
+if command -v sha256sum >/dev/null; then
+  CHECKSUM_TOOL=sha256sum
+elif command -v shasum >/dev/null; then
+  CHECKSUM_TOOL=shasum
+else
+  echo "g4 model download: sha256sum or shasum is required" >&2
   exit 1
-}
+fi
 
 verify_checksum() {
   local path=$1
   local actual
-  actual=$(sha256sum "$path" | awk '{print $1}')
+  if [[ "$CHECKSUM_TOOL" == sha256sum ]]; then
+    actual=$(sha256sum "$path")
+  else
+    actual=$(shasum -a 256 "$path")
+  fi
+  actual=${actual%% *}
   if [[ "$actual" != "$MODEL_SHA256" ]]; then
     echo "g4 model download: SHA-256 mismatch for $path" >&2
     echo "Expected: $MODEL_SHA256" >&2
